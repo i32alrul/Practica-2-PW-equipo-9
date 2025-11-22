@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Obtener Inscripciones</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+    <header>
+        <div class="container header-container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo">
+                <h1>Club Náutico Profesional</h1>
+            </div>
+            
+            <!-- Menú -->
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="/home">Inicio</a></li>
+                    <li><a href="/obtenerSocios">Socios</a></li>
+                    <li><a href="/verPatrones">Patrones</a></li>
+                    <li><a href="/verInscripciones">Inscripciones</a></li>
+                    <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                    <li><a href="/verAlquileres">Alquileres</a></li>
+                    <li><a href="/verReservas">Reservas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>📋 Lista de Inscripciones</h1>
+
+    <!-- Si la lista está vacía -->
+    <p th:if="${#lists.isEmpty(inscripciones)}">No hay inscripciones disponibles.</p>
+
+    <!-- Si la lista tiene datos -->
+    <table border="1" th:if="${!#lists.isEmpty(inscripciones)}">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>DNI Titular</th>
+                <th>Tipo Inscripción</th>
+                <th>Cuota Total</th> 
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="inscripcion : ${inscripciones}">
+                <td th:text="${inscripcion.id}"></td>
+                <td th:text="${inscripcion.dni}"></td>
+                <td th:text="${inscripcion.tipo}"></td>
+                <td th:text="${inscripcion.cuota}"></td> 
+            </tr>
+        </tbody>
+    </table>
+    <div class="acciones">
+            <a href="/home">🏠 Volver al inicio</a>
+    </div>
+    </main>
+    <footer>
+        <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
+</body>
+
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Embarcaciones - Club Náutico</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container header-container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo">
+                <h1>Club Náutico Profesional</h1>
+            </div>
+            
+            <!-- Menú -->
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="/home">Inicio</a></li>
+                    <li><a href="/obtenerSocios">Socios</a></li>
+                    <li><a href="/verPatrones">Patrones</a></li>
+                    <li><a href="/verInscripciones">Inscripciones</a></li>
+                    <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                    <li><a href="/verAlquileres">Alquileres</a></li>
+                    <li><a href="/verReservas">Reservas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>🔍 Buscar Embarcaciones Disponibles</h1>
+
+    <form action="/buscarEmbarcaciones" method="get">
+        <label for="tipo">Filtrar por tipo:</label>
+        <input type="text" id="tipo" name="tipo" placeholder="Velero, Lancha, Yate..." />
+        <button type="submit">Buscar</button>
+    </form>
+
+    <hr/>
+
+    <div th:if="${mensaje}">
+        <p th:text="${mensaje}" style="color:red;"></p>
+    </div>
+
+    <table border="1" th:if="${embarcaciones}">
+        <thead>
+            <tr>
+                <th>Matrícula</th>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Dimensiones</th>
+                <th>Número de plazas</th>
+                <th>Patrón</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="emb : ${embarcaciones}">
+                <td th:text="${emb.matricula}"></td>
+                <td th:text="${emb.nombre}"></td>
+                <td th:text="${emb.tipo}"></td>
+                <td th:text="${emb.dimensiones}"></td>
+                <td th:text="${emb.numPlazas}"></td>
+                <td th:text="${emb.patron}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+            <div th:if="${embarcaciones == null or #lists.isEmpty(embarcaciones)}" class="info-section">
+                <h3>ℹ️ Sin resultados</h3>
+                <p>No se encontraron embarcaciones que coincidan con tu búsqueda.</p>
+            </div>
+
+            <div class="acciones">
+                <a href="/buscarEmbarcaciones">🔄 Nueva búsqueda</a>
+                <a href="/verEmbarcaciones">📋 Ver todas</a>
+                <a href="/home">🏠 Volver al inicio</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>

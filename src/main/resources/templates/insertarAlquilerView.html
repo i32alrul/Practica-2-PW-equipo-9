@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Crear Alquiler - Club Náutico</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+    <div class="container header-container">
+        <div class="logo-section">
+            <img src="/logo.svg" alt="Club Náutico Logo">
+            <h1>Club Náutico Profesional</h1>
+        </div>
+
+        <nav class="top-nav">
+            <ul>
+                <li><a href="/home">Inicio</a></li>
+                <li><a href="/obtenerSocios">Socios</a></li>
+                <li><a href="/verPatrones">Patrones</a></li>
+                <li><a href="/verInscripciones">Inscripciones</a></li>
+                <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                <li><a href="/verAlquileres">Alquileres</a></li>
+                <li><a href="/verReservas">Reservas</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <h1>🎟️ Crear Nuevo Alquiler</h1>
+
+        <div th:if="${mensaje}">
+            <p th:text="${mensaje}" style="color: green; font-weight: bold;"></p>
+        </div>
+
+        <form th:action="@{/insertarAlquiler}" th:object="${alquiler}" method="post">
+
+            <div>
+                <label for="dniSocio">DNI del Socio:</label>
+                <input type="text" id="dniSocio" th:field="*{dniSocio}" required />
+            </div>
+
+            <div>
+                <label for="matriculaEmbarcacion">Matrícula de la Embarcación:</label>
+                <input type="text" id="matriculaEmbarcacion" th:field="*{matriculaEmbarcacion}" required />
+            </div>
+
+            <div>
+                <label for="fechaInicio">Fecha de inicio:</label>
+                <input type="date" id="fechaInicio" th:field="*{fechaInicio}" required />
+            </div>
+
+            <div>
+                <label for="fechaFin">Fecha de fin:</label>
+                <input type="date" id="fechaFin" th:field="*{fechaFin}" required />
+            </div>
+
+            <div>
+                <label for="numPersonas">Número de personas:</label>
+                <input type="number" id="numPersonas" th:field="*{numPersonas}" min="1" required />
+            </div>
+
+            <div style="margin-top: 15px;">
+                <button type="submit">Guardar Alquiler</button>
+            </div>
+        </form>
+
+        <div class="acciones">
+            <a href="/home">Volver al inicio</a>
+            <br>
+            <a href="/verAlquileres">Ver alquileres</a>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>
+

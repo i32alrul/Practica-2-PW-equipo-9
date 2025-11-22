@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Convertir en Patrón</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+    <div class="container">
+        <h1>Convertir Socio en Patrón</h1>
+    </div>
+</header>
+
+<main class="container">
+
+    <div th:if="${error}">
+        <p style="color:red;" th:text="${error}"></p>
+    </div>
+
+    <div th:if="${socio != null}">
+        <h2 th:text="'Socio: ' + ${socio.nombre} + ' ' + ${socio.apellidos}"></h2>
+
+        <form action="/convertirEnPatron" method="post">
+            <input type="hidden" name="dni" th:value="${socio.dni}" />
+
+            <label for="expiracionTituloPatron">Fecha de expiración del título:</label>
+            <input type="date" name="expiracionTituloPatron" required />
+
+            <button type="submit">Convertir en Patrón</button>
+        </form>
+    </div>
+
+    <div th:if="${tipoError == 'expiracionTituloPatron'}" class="error-section">
+        <h3>❌ Error: Título de Patrón Inválido o Expirado</h3>
+        <p th:text="${resultado}" style="margin-top: 10px;"></p>
+        <div class="acciones">
+            <a href="/obtenerSocios">📋 Ver socios</a>
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+    </div>
+
+</main>
+
+
+
+<footer>
+    <p>&copy; 2025 Club Náutico Profesional</p>
+</footer>
+
+</body>
+</html>

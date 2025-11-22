@@ -1,0 +1,613 @@
+/* ============================================
+   ESTILOS GLOBALES - CLUB NÁUTICO PROFESIONAL
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #003366;      /* Azul marino */
+    --secondary-color: #0066cc;    /* Azul vivo */
+    --accent-color: #ff9500;       /* Naranja/dorado */
+    --light-bg: #f0f4f8;           /* Fondo claro */
+    --dark-text: #1a1a1a;          /* Texto oscuro */
+    --border-color: #ddd;           /* Bordes */
+    --success-color: #27ae60;      /* Verde éxito */
+    --error-color: #e74c3c;        /* Rojo error */
+    --warning-color: #f39c12;      /* Naranja advertencia */
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--light-bg);
+    color: var(--dark-text);
+    line-height: 1.6;
+}
+
+/* ============================================
+   HEADER Y NAVEGACIÓN
+   ============================================ */
+
+header {
+    background: #0066cc;
+    color: white;
+    padding: 20px 0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    top: 0;
+    z-index: 100;
+}
+
+header .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-section img {
+    height: 60px;
+    width: auto;
+    max-width: 100%;
+}
+
+.logo-section h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.logo-section p {
+    font-size: 12px;
+    opacity: 0.9;
+    font-style: italic;
+}
+
+/* ============================================
+   CONTENEDOR PRINCIPAL
+   ============================================ */
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 10px;
+    width: 100%;
+}
+
+main {
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+}
+
+main .container {
+    width: 100%;
+    max-width: 900px;
+}
+
+/* ============================================
+   TÍTULOS Y ENCABEZADOS
+   ============================================ */
+
+h1 {
+    font-size: 32px;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: 24px;
+    color: var(--secondary-color);
+    margin-top: 30px;
+    margin-bottom: 20px;
+    border-bottom: 3px solid var(--accent-color);
+    padding-bottom: 10px;
+}
+
+h3 {
+    font-size: 18px;
+    color: var(--primary-color);
+    margin-top: 20px;
+    margin-bottom: 15px;
+}
+
+h4 {
+    font-size: 16px;
+    color: var(--secondary-color);
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+/* ============================================
+   FORMULARIOS
+   ============================================ */
+
+form {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    margin: 0 auto 30px auto;
+    max-width: 500px;
+    width: 100%;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--primary-color);
+    font-size: 14px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="date"],
+input[type="number"],
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.3s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--secondary-color);
+    outline: none;
+    box-shadow: 0 0 8px rgba(0, 102, 204, 0.2);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* ============================================
+   BOTONES
+   ============================================ */
+
+button,
+.btn {
+    display: inline-block;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    text-align: center;
+}
+
+button:hover,
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 61, 122, 0.3);
+}
+
+button:active,
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, var(--accent-color) 0%, #ff7700 100%);
+}
+
+.btn-success {
+    background: var(--success-color);
+}
+
+.btn-danger {
+    background: var(--error-color);
+}
+
+.btn-warning {
+    background: var(--warning-color);
+}
+
+.btn-small {
+    padding: 8px 16px;
+    font-size: 12px;
+}
+
+/* ============================================
+   TABLAS
+   ============================================ */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+thead {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+}
+
+th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+td {
+    padding: 14px 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+tbody tr:hover {
+    background-color: #f9f9f9;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ============================================
+   LISTAS Y ENLACES
+   ============================================ */
+
+ul, ol {
+    margin-left: 30px;
+    margin-bottom: 20px;
+}
+
+li {
+    margin-bottom: 10px;
+}
+
+a {
+    color: var(--secondary-color);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+a:hover {
+    color: var(--accent-color);
+    text-decoration: underline;
+}
+
+/* ============================================
+   SECCIONES DE ERROR Y ÉXITO
+   ============================================ */
+
+.error-section,
+.success-section,
+.warning-section,
+.info-section {
+    padding: 20px;
+    margin: 20px auto 20px auto;
+    border-radius: 8px;
+    border-left: 5px solid;
+    max-width: 500px;
+    width: 100%;
+}
+
+.error-section {
+    background-color: #fadbd8;
+    border-color: var(--error-color);
+    color: #922b21;
+}
+
+.error-section h3 {
+    color: var(--error-color);
+}
+
+.success-section {
+    background-color: #d5f4e6;
+    border-color: var(--success-color);
+    color: #186a3b;
+}
+
+.success-section h3 {
+    color: var(--success-color);
+}
+
+
+.warning-section {
+    background-color: #fdebd0;
+    border-color: var(--warning-color);
+    color: #7d3c0d;
+}
+
+.warning-section h3 {
+    color: var(--warning-color);
+}
+
+.info-section {
+    background-color: #d6eaf8;
+    border-color: var(--secondary-color);
+    color: #1a3a52;
+}
+
+/* ============================================
+   ACCIONES (NAVEGACIÓN)
+   ============================================ */
+
+.acciones {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid var(--border-color);
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.acciones a {
+    display: inline-block;
+    padding: 10px 20px;
+    background: var(--secondary-color);
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.acciones a:hover {
+    background: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 61, 122, 0.3);
+}
+
+.acciones a:nth-child(2n) {
+    background: var(--accent-color);
+}
+
+.acciones a:nth-child(2n):hover {
+    background: #ff8800;
+}
+.acciones.centradas {
+    justify-content: center;
+    text-align: center;
+}
+
+.acciones.centradas a {
+    margin: 5px;
+}
+
+/* ============================================
+   GRID DE INICIO
+   ============================================ */
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-top: 40px;
+}
+
+.menu-card {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    border-top: 5px solid var(--accent-color);
+}
+
+.menu-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.menu-card h3 {
+    color: var(--primary-color);
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.menu-card ul {
+    list-style: none;
+    margin: 0;
+}
+
+.menu-card li {
+    margin-bottom: 8px;
+}
+
+.menu-card a {
+    display: block;
+    padding: 10px 15px;
+    background: var(--light-bg);
+    border-left: 3px solid var(--secondary-color);
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    color: var(--secondary-color);
+    font-weight: 500;
+}
+
+.menu-card a:hover {
+    background: var(--secondary-color);
+    color: white;
+    border-left-color: var(--accent-color);
+    padding-left: 20px;
+}
+
+/* ============================================
+   BARRA DE NAVEGACIÓN HORIZONTAL
+   ============================================ */
+
+.header-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.top-nav {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    padding: 0.5rem;
+    margin-top: 15px;
+}
+
+.top-nav ul {
+    list-style: none;
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+}
+
+.top-nav li {
+    flex: 1;
+    min-width: 120px;
+}
+
+.top-nav a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.top-nav a:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* ============================================
+   DATOS REGISTRADOS
+   ============================================ */
+
+.datos-registrados {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    margin: 20px auto 30px auto;
+    max-width: 500px;
+    width: 100%;
+}
+
+.datos-registrados ul {
+    list-style: none;
+    margin: 0;
+}
+
+.datos-registrados li {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.datos-registrados li:last-child {
+    border-bottom: none;
+}
+
+.datos-registrados strong {
+    color: var(--primary-color);
+    min-width: 200px;
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+
+footer {
+    background: var(--primary-color);
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 50px;
+    font-size: 12px;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+/* Tablets y móviles medianos */
+@media (max-width: 768px) {
+    header .container {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    h1 { font-size: 24px; }
+    h2 { font-size: 20px; }
+
+    .menu-grid {
+        grid-template-columns: 1fr;
+    }
+
+    form { max-width: 100%; }
+
+    table { font-size: 12px; }
+    th, td { padding: 8px; }
+
+    .acciones {
+        flex-direction: column;
+    }
+
+    .acciones a { width: 100%; text-align: center; }
+
+    .top-nav ul { flex-direction: column; }
+    .top-nav li { min-width: 100%; }
+    .top-nav a { padding: 0.75rem; }
+}
+
+/* Móviles pequeños */
+@media (max-width: 500px) {
+    .menu-grid { gap: 15px; }
+    .menu-card { padding: 15px; }
+    .menu-card h3 { font-size: 16px; }
+    .menu-card a { padding: 8px 12px; font-size: 14px; }
+}
+
+/* Móviles muy pequeños */
+@media (max-width: 400px) {
+    h1 { font-size: 18px; }
+    h2 { font-size: 14px; }
+    h3 { font-size: 14px; }
+    body { font-size: 14px; }
+    .datos-registrados li { flex-direction: column; gap: 5px; }
+    .datos-registrados strong { min-width: auto; }
+}

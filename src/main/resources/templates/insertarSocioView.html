@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Socio - Club Náutico</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container header-container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo">
+                <h1>Club Náutico Profesional</h1>
+            </div>
+            
+            <!-- Menú -->
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="/home">Inicio</a></li>
+                    <li><a href="/obtenerSocios">Socios</a></li>
+                    <li><a href="/verPatrones">Patrones</a></li>
+                    <li><a href="/verInscripciones">Inscripciones</a></li>
+                    <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                    <li><a href="/verAlquileres">Alquileres</a></li>
+                    <li><a href="/verReservas">Reservas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1 class="page-title">👥 Registrar Nuevo Socio</h1>
+
+            <!-- Formulario Thymeleaf -->
+            <form th:action="@{/insertarSocio}" th:object="${socio}" method="post">
+
+                <div class="form-group">
+                    <label for="dni">DNI:</label>
+                    <input type="text" id="dni" th:field="*{dni}" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" th:field="*{nombre}" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="apellidos">Apellidos:</label>
+                    <input type="text" id="apellidos" th:field="*{apellidos}" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="direccion">Dirección:</label>
+                    <input type="text" id="direccion" th:field="*{direccion}" />
+                </div>
+
+                <div class="form-group">
+                    <label for="fechaNacimiento">Fecha de Nacimiento:</label>
+                    <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" required />
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn">📝 Guardar Socio</button>
+                </div>
+            </form>
+
+            <div class="acciones">
+                <a href="/home">🏠 Volver al inicio</a>
+                <a href="/obtenerSocios">📋 Ver socios</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>

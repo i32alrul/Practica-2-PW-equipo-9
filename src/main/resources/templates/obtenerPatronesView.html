@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patrones - Club Náutico</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container header-container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo">
+                <h1>Club Náutico Profesional</h1>
+            </div>
+            
+            <!-- Menú -->
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="/home">Inicio</a></li>
+                    <li><a href="/obtenerSocios">Socios</a></li>
+                    <li><a href="/verPatrones">Patrones</a></li>
+                    <li><a href="/verInscripciones">Inscripciones</a></li>
+                    <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                    <li><a href="/verAlquileres">Alquileres</a></li>
+                    <li><a href="/verReservas">Reservas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>⛵ Lista de Patrones</h1>
+
+    <p th:if="${#lists.isEmpty(patrones)}" class="info-section" style="display: block; padding: 20px;">
+        <strong>ℹ️ Sin registros:</strong> No hay patrones registrados en el sistema.
+    </p>
+
+    <table border="1" th:if="${!#lists.isEmpty(patrones)}" style="margin-top: 20px;">
+        <thead>
+            <tr>
+                <th>DNI</th>
+                <th>Nombre</th>
+                <th>Apellidos</th>
+                <th>Fecha Nacimiento</th>
+                <th>Expiración Título Patrón</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="patron : ${patrones}">
+                <td th:text="${patron.dni}">DNI</td>
+                <td th:text="${patron.nombre}">Nombre</td>
+                <td th:text="${patron.apellidos}">Apellidos</td>
+                <td th:text="${patron.fechanacimiento}">Fecha</td>
+                <td th:text="${patron.expiracionTituloPatron}">Expiración</td>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+            <div class="acciones">
+                <a href="/insertarPatron">➕ Registrar nuevo patrón</a>
+                <a href="/home">🏠 Volver al inicio</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>

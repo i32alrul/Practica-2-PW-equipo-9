@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ampliar Inscripción</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+    <div class="container header-container">
+        <div class="logo-section">
+            <img src="/logo.svg" alt="Club Náutico Logo">
+            <h1>Club Náutico Profesional</h1>
+        </div>
+
+        <!-- Menú -->
+        <nav class="top-nav">
+            <ul>
+                <li><a href="/home">Inicio</a></li>
+                <li><a href="/obtenerSocios">Socios</a></li>
+                <li><a href="/verPatrones">Patrones</a></li>
+                <li><a href="/verInscripciones">Inscripciones</a></li>
+                <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                <li><a href="/verAlquileres">Alquileres</a></li>
+                <li><a href="/verReservas">Reservas</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+<main>
+    <div class="container">
+        <h1>👨‍👩‍👧‍👦 Ampliar Inscripción</h1>
+
+        <!-- Mensajes -->
+        <div th:if="${mensaje}">
+            <p th:text="${mensaje}" style="color: green;"></p>
+        </div>
+
+        <!-- 🔍 Formulario para buscar inscripción -->
+        <h3>Buscar inscripción por ID</h3>
+        <form action="/buscarInscripcion" method="post">
+            <div class="form-group">
+                <label for="id">ID de inscripción:</label>
+                <input type="number" id="id" name="id" required />
+                <button type="submit">Buscar</button>
+            </div>
+        </form>
+
+        <hr>
+
+        <!-- 🔽 Mostrar información de inscripción solo si existe -->
+        <div th:if="${inscripcion != null}">
+
+            <!-- Información de la inscripción -->
+            <div>
+                <p><strong>ID de la inscripción:</strong> <span th:text="${inscripcion.id}"></span></p>
+                <p><strong>DNI del titular:</strong> <span th:text="${inscripcion.dni}"></span></p>
+                <p><strong>Tipo de inscripción:</strong> <span th:text="${inscripcion.tipo}"></span></p>
+                <p><strong>Cuota actual:</strong> <span th:text="${inscripcion.cuota}"></span> €</p>
+
+                <!-- 🧾 Resumen de adultos y menores -->
+                <div style="margin-top:10px; border:1px solid #ccc; padding:10px; border-radius:8px; background:#f8f8f8; width:fit-content;">
+                    <p>👨‍🦱 <strong>Adultos:</strong> <span th:text="${numAdultos}"></span></p>
+                    <p>🧒 <strong>Menores:</strong> <span th:text="${numMenores}"></span></p>
+                </div>
+            </div>
+
+            <!-- Lista de familiares añadidos -->
+            <h3>Familiares asociados</h3>
+
+            <!-- SI HAY MÁS DE 1 SOCIO, MOSTRAR TABLA (primero es titular) -->
+            <table border="1" th:if="${inscripcion.familiares.size() > 1}">
+                <thead>
+                <tr>
+                    <th>DNI</th>
+                    <th>Nombre</th>
+                    <th>Apellidos</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- Se saltará el primer elemento (el titular) -->
+                <tr th:each="familiar, iter : ${inscripcion.familiares}"
+                    th:if="${iter.index > 0}">
+                    <td th:text="${familiar.dni}"></td>
+                    <td th:text="${familiar.nombre}"></td>
+                    <td th:text="${familiar.apellidos}"></td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- SI SOLO HAY 1 SOCIO, ES INDIVIDUAL Y NO HAY FAMILIARES -->
+            <p th:if="${inscripcion.familiares.size() <= 1}">
+                No hay familiares añadidos aún.
+            </p>
+
+            <!-- Formulario para añadir familiar -->
+            <h3>Añadir un nuevo familiar</h3>
+            <form th:action="@{'/ampliarInscripcion/' + ${inscripcion.id}}"
+                  th:object="${nuevoFamiliar}" method="post">
+
+                <div class="form-group">
+                    <label for="dni">DNI:</label>
+                    <input type="text" id="dni" th:field="*{dni}" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" th:field="*{nombre}" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="apellidos">Apellidos:</label>
+                    <input type="text" id="apellidos" th:field="*{apellidos}" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="direccion">Dirección:</label>
+                    <input type="text" id="direccion" th:field="*{direccion}" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="fechaNacimiento">Fecha de nacimiento:</label>
+                    <input type="date" id="fechaNacimiento" th:field="*{fechaNacimiento}" required />
+                </div>
+
+                <div>
+                    <button type="submit">Añadir Familiar</button>
+                </div>
+            </form>
+
+        </div>
+</main>
+
+<footer>
+    <div class="acciones">
+        <a href="/home">🏠 Volver al inicio</a>
+        <a href="/verInscripciones">📋 Ver inscripciones</a>
+    </div>
+    <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
+</footer>
+
+</body>
+</html>

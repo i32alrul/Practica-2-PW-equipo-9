@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Resultado Inserción Alquiler</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container header-container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo">
+                <h1>Club Náutico Profesional</h1>
+            </div>
+            
+            <!-- Menú -->
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="/home">Inicio</a></li>
+                    <li><a href="/obtenerSocios">Socios</a></li>
+                    <li><a href="/verPatrones">Patrones</a></li>
+                    <li><a href="/verInscripciones">Inscripciones</a></li>
+                    <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                    <li><a href="/verAlquileres">Alquileres</a></li>
+                    <li><a href="/verReservas">Reservas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>✅ Resultado de Inserción</h1>
+            <div class="success-section">
+                <h2 th:text="${mensaje}">Resultado</h2>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="acciones">
+            <a href="/obtenerAlquileres">📋 Volver al listado de alquileres</a>
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+        <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>

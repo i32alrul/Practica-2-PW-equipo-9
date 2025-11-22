@@ -1,0 +1,31 @@
+<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fondo circular -->
+  <circle cx="100" cy="100" r="95" fill="none" stroke="#003d7a" stroke-width="3"/>
+  <circle cx="100" cy="100" r="90" fill="#f0f4f8"/>
+  
+  <!-- Agua ondulada (base) -->
+  <path d="M 40 120 Q 60 110, 80 120 T 120 120 T 160 120 L 160 160 Q 140 150, 100 150 Q 60 150, 40 160 Z" fill="#0066cc" opacity="0.3"/>
+  <path d="M 35 135 Q 60 125, 85 135 T 135 135 T 165 135 L 165 170 L 35 170 Z" fill="#003d7a" opacity="0.4"/>
+  
+  <!-- Vela principal (triángulo) -->
+  <polygon points="100,30 130,100 70,100" fill="#ff9500"/>
+  
+  <!-- Vela secundaria -->
+  <polygon points="105,50 115,95 95,90" fill="#ff7700" opacity="0.7"/>
+  
+  <!-- Mástil -->
+  <line x1="100" y1="30" x2="100" y2="110" stroke="#003d7a" stroke-width="3"/>
+  
+  <!-- Casco del barco -->
+  <ellipse cx="100" cy="115" rx="35" ry="15" fill="#1a1a1a" opacity="0.3"/>
+  
+  <!-- Ancla (símbolo) -->
+  <g transform="translate(100, 145)">
+    <circle cx="0" cy="0" r="8" fill="none" stroke="#ff9500" stroke-width="2"/>
+    <line x1="0" y1="8" x2="0" y2="18" stroke="#ff9500" stroke-width="2"/>
+    <path d="M -6 18 Q 0 22, 6 18" stroke="#ff9500" stroke-width="2" fill="none"/>
+  </g>
+  
+  <!-- Texto del club -->
+  <text x="100" y="170" font-family="Arial, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#003d7a">CLUB NÁUTICO</text>
+</svg>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Conversión exitosa</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <h1>Conversión a Patrón</h1>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="success-section">
+        <h2>✅ Conversión realizada con éxito</h2>
+
+        <p th:text="'El socio ha sido convertido en patrón correctamente.'"></p>
+
+        <a href="/obtenerSocios" class="btn">🔙 Volver a la lista de socios</a>
+        <a href="/verPatrones" class="btn">⛵ Ver patrones</a>
+
+    </div>
+
+</main>
+
+<footer>
+    <p>&copy; 2025 Club Náutico Profesional</p>
+</footer>
+
+</body>
+</html>

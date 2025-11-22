@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Eliminar Embarcación</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container header-container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo">
+                <h1>Club Náutico Profesional</h1>
+            </div>
+            
+            <!-- Menú -->
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="/home">Inicio</a></li>
+                    <li><a href="/obtenerSocios">Socios</a></li>
+                    <li><a href="/verPatrones">Patrones</a></li>
+                    <li><a href="/verInscripciones">Inscripciones</a></li>
+                    <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                    <li><a href="/verAlquileres">Alquileres</a></li>
+                    <li><a href="/verReservas">Reservas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>🗑️ Eliminar embarcación</h1>
+
+    <div th:if="${mensaje}" style="color: red;">
+        <p th:text="${mensaje}"></p>
+    </div>
+
+    <div th:if="${embarcaciones != null and !embarcaciones.isEmpty()}">
+        <h3>Lista de embarcaciones:</h3>
+        <div th:each="embarcacion : ${embarcaciones}">
+            <p>
+                <strong th:text="${embarcacion.nombre}">Nombre</strong>
+                (Matrícula: <span th:text="${embarcacion.matricula}">Matrícula</span>)
+                - Tipo: <span th:text="${embarcacion.tipo}">Tipo</span>
+            </p>
+            <form th:action="@{/procesarEliminacion}" method="post" style="display: inline;">
+                <input type="hidden" name="matricula" th:value="${embarcacion.matricula}" />
+                <input type="submit" value="Eliminar embarcación" onclick="return confirm('¿Eliminar esta embarcación?');" />
+            </form>
+            <br><br>
+        </div>
+    </div>
+
+    <div th:if="${embarcaciones == null or embarcaciones.isEmpty()}">
+        <p>No hay embarcaciones disponibles.</p>
+    </div>
+
+        </div>
+    </main>
+
+    <footer>
+        <div class="acciones">
+            <a href="/home">🏠 Volver al inicio</a>
+        </div>
+        <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>

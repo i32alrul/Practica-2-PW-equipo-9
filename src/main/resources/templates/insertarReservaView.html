@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Insertar Reserva</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container header-container">
+            <div class="logo-section">
+                <img src="/logo.svg" alt="Club Náutico Logo">
+                <h1>Club Náutico Profesional</h1>
+            </div>
+            
+            <!-- Menú -->
+            <nav class="top-nav">
+                <ul>
+                    <li><a href="/home">Inicio</a></li>
+                    <li><a href="/obtenerSocios">Socios</a></li>
+                    <li><a href="/verPatrones">Patrones</a></li>
+                    <li><a href="/verInscripciones">Inscripciones</a></li>
+                    <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                    <li><a href="/verAlquileres">Alquileres</a></li>
+                    <li><a href="/verReservas">Reservas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>🗓️ Crear Nueva Reserva</h1>
+
+            <!-- Mensaje de resultado -->
+            <div th:if="${mensaje}" class="success-section">
+                <p th:text="${mensaje}" style="color: green; font-weight: bold;"></p>
+            </div>
+
+            <!-- Formulario Thymeleaf -->
+            <form th:action="@{/insertarReserva}" th:object="${reserva}" method="post">
+        
+                <div class="form-group">
+                    <label for="fechaReserva">Fecha de Reserva:</label>
+                    <input type="date" id="fechaReserva" th:field="*{fechaReserva}" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="plazas">Número de Plazas:</label>
+                    <input type="number" id="plazas" th:field="*{plazas}" min="1" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="proposito">Propósito:</label>
+                    <input type="text" id="proposito" th:field="*{proposito}" required />
+                </div>
+
+                <!-- Selector de patrón -->
+                <div class="form-group">
+                    <label for="patron">Patrón a Cargo:</label>
+                    <select id="patron" th:field="*{patron}" required>
+                        <option value="" disabled selected>-- Selecciona un patrón --</option>
+                        <option th:each="p : ${patrones}" 
+                                th:value="${p.dni}" 
+                                th:text="${p.nombre + ' ' + p.apellidos}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Selector de socio -->
+                <div class="form-group">
+                    <label for="dniSocio">Socio que realiza la reserva:</label>
+                    <select id="dniSocio" th:field="*{dniSocio}" required>
+                        <option value="" disabled selected>-- Selecciona un socio --</option>
+                        <option th:each="s : ${socios}" 
+                                th:value="${s.dni}" 
+                                th:text="${s.nombre + ' ' + s.apellidos}">
+                        </option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <button type="submit">Guardar Reserva</button>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="acciones">
+            <a href="/home">🏠 Volver al inicio</a>
+            <a href="/verReservas">📋 Ver todas las reservas</a>
+        </div>
+        <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>
