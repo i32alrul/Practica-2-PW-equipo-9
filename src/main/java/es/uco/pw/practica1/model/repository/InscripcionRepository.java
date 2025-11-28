@@ -211,4 +211,21 @@ public class InscripcionRepository extends AbstractRepository {
             throw new RuntimeException("Error al actualizar inscripción", exception);
         }
     }
+    public boolean deleteInscripcion(int id) {
+    try {
+        String query = sqlQueries.getProperty("delete-inscripcion");
+
+        if (query != null) {
+            int result = jdbcTemplate.update(query, id);
+            return result > 0;
+        } else {
+            System.err.println("❌ Query 'delete-inscripcion' no encontrada en sql.properties");
+            return false;
+        }
+
+    } catch (DataAccessException exception) {
+        System.err.println("⚠️ Error al eliminar inscripción: " + exception.getMessage());
+        throw new RuntimeException("Error al eliminar inscripción", exception);
+    }
+}
 }

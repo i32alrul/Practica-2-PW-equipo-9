@@ -15,12 +15,12 @@ public class EjemploPostFamiliar {
         String baseURL = "http://localhost:8080";
 
         // ============================
-        // 1️⃣ DNI del titular EXISTENTE
+        // 1️ DNI del titular EXISTENTE
         // ============================
         String dniTitular = "05319075A";   // <-- CAMBIA ESTO por un DNI válido de tu BD
 
         // ============================
-        // 2️⃣ Crear familiar nuevo
+        // 2️ Crear familiar nuevo
         // ============================
         Socio familiar = new Socio(
                 "44444444Z",

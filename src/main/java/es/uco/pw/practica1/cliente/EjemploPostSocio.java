@@ -16,11 +16,11 @@ public class EjemploPostSocio {
 
         // Creamos un socio de ejemplo
         Socio nuevo = new Socio(
-            "32165498H",
-            "Andrea",
-            "Lopez Ruiz",
-            "Calle Verde 7",
-            LocalDate.of(2000, 4, 5),
+            "42024608C",
+            "Marcos",
+            "Prieto Ruiz",
+            "Calle Azul 2",
+            LocalDate.of(2005, 4, 5),
             LocalDate.now(),
             0
         );
@@ -43,3 +43,4 @@ public class EjemploPostSocio {
         }
     }
 }
+

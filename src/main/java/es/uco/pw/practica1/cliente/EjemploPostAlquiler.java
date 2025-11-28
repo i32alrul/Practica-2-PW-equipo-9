@@ -51,8 +51,8 @@ public class EjemploPostAlquiler {
             System.out.println("Creando alquiler para la embarcación: " + matriculaDisponible);
             
             Alquiler nuevoAlquiler = new Alquiler(
-                "Carlos Ruiz García",
-                "12345678A",
+                "Carlos Jurado",
+                "24976016V",
                 matriculaDisponible,
                 fechaInicio,
                 fechaFin,

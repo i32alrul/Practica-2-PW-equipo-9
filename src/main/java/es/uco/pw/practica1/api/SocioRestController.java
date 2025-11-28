@@ -109,4 +109,55 @@ public class SocioRestController {
 
         return new ResponseEntity<>(nuevoFamiliar, HttpStatus.CREATED);
     }
-}
+    @PatchMapping(path = "/{dni}", consumes = "application/json")
+    public ResponseEntity<?> actualizarSocioParcial(
+            @PathVariable String dni,
+            @RequestBody Socio cambios) {
+
+        // 1. Comprobar si existe
+        Socio actual = socioRepo.obtenerSocioPorDni(dni);
+        if (actual == null) {
+            return new ResponseEntity<>("El socio no existe", HttpStatus.NOT_FOUND);
+        }
+
+        // 2. Actualizar SOLO campos no nulos
+        if (cambios.getNombre() != null) actual.setNombre(cambios.getNombre());
+        if (cambios.getApellidos() != null) actual.setApellidos(cambios.getApellidos());
+        if (cambios.getDireccion() != null) actual.setDireccion(cambios.getDireccion());
+        if (cambios.getFechaNacimiento() != null) actual.setFechaNacimiento(cambios.getFechaNacimiento());
+        if (cambios.getFechaInscripcion() != null) actual.setFechaInscripcion(cambios.getFechaInscripcion());
+
+        // 3. Guardar cambios
+        boolean ok = socioRepo.actualizarSocio(actual);
+
+        if (!ok) {
+            return new ResponseEntity<>("Error actualizando socio", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+        return new ResponseEntity<>(actual, HttpStatus.OK);
+    }
+    @DeleteMapping("/{dni}")
+    public ResponseEntity<?> eliminarSocio(@PathVariable String dni) {
+
+        // 1. Comprobar si existe
+        Socio socio = socioRepo.obtenerSocioPorDni(dni);
+        if (socio == null) {
+            return new ResponseEntity<>("El socio no existe", HttpStatus.NOT_FOUND);
+        }
+
+        // 2. Comprobar que NO tenga inscripción
+        if (socio.getIdInscripcion() != 0) {
+            return new ResponseEntity<>("No se puede eliminar un socio con inscripción activa", 
+                    HttpStatus.CONFLICT);
+        }
+
+        // 3. Eliminar en BD
+        boolean ok = socioRepo.eliminarSocio(dni);
+        if (!ok) {
+            return new ResponseEntity<>("Error eliminando socio", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    }
