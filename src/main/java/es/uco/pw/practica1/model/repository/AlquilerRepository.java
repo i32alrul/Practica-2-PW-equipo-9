@@ -231,4 +231,36 @@ public class AlquilerRepository extends AbstractRepository {
     }
     
 
+    // Nuevo método para actualizar numPersonas y precio de un alquiler P2
+    public int actualizarCosteYPlazas(int id, int nuevasPersonas, double nuevoPrecio) {
+        try {
+            String query = sqlQueries.getProperty("update-alquiler-coste-plazas");
+            if (query != null) {
+                // Ejecuta el UPDATE SQL
+                return jdbcTemplate.update(query, nuevasPersonas, nuevoPrecio, id);
+            }
+            return 0;
+        } catch (Exception e) {
+            System.err.println("❌ Error actualizando alquiler: " + e.getMessage());
+            return 0;
+        }
+    }
+
+    //Nuevo metodo para eliminar alquiler P2
+    // Añade este método en tu clase AlquilerRepository
+
+    public boolean eliminarAlquiler(int id) {
+        try {
+            String query = sqlQueries.getProperty("delete-alquiler");
+            if (query != null) {
+                int filas = jdbcTemplate.update(query, id);
+                return filas > 0;
+            }
+            return false;
+        } catch (Exception e) {
+            System.err.println("❌ Error eliminando alquiler: " + e.getMessage());
+            return false;
+        }
+    }
+
 }
