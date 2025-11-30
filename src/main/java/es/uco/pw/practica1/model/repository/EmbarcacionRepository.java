@@ -212,13 +212,29 @@ public class EmbarcacionRepository extends AbstractRepository {
             embarcacion.setMatricula(rs.getString("matricula"));
             embarcacion.setNombre(rs.getString("nombre"));
             embarcacion.setTipo(TipoBarco.valueOf(rs.getString("tipo")));
-            embarcacion.setDimensiones(rs.getInt("dimensiones"));
+            embarcacion.setDimensiones(rs.getDouble("dimensiones"));
             embarcacion.setNumPlazas(rs.getInt("num_plazas"));
             embarcacion.setPatron(rs.getString("patron"));
             return embarcacion;
         }
     }
 
+    public Embarcacion obtenerEmbarcacionPorMatricula(String matricula) {
+        try {
+            String query = sqlQueries.getProperty("buscar-embarcacion-por-matricula");
+            if (query == null) {
+                System.err.println("Query 'buscar-embarcacion-por-matricula' not found in sql.properties. Using fallback.");
+                query = "SELECT * FROM embarcacion WHERE matricula = ?";
+            }
+            return jdbcTemplate.queryForObject(query, new EmbarcacionRowMapper(), matricula);
+        } catch (org.springframework.dao.EmptyResultDataAccessException e) {
+            // Esto es normal si no se encuentra la embarcación, devolvemos null.
+            return null;
+        } catch (DataAccessException exception) {
+            System.err.println("Unable to retrieve embarcacion by matricula: " + exception.getMessage());
+            throw new RuntimeException("Error accessing embarcacion data by matricula", exception);
+        }
+    }
 
 
 

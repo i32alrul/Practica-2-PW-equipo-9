@@ -212,7 +212,7 @@ public class AlquilerRepository extends AbstractRepository {
                             embarcacion.setMatricula(rs.getString("matricula"));
                             embarcacion.setNombre(rs.getString("nombre"));
                             embarcacion.setTipo(TipoBarco.valueOf(rs.getString("tipo"))); 
-                            embarcacion.setDimensiones(rs.getInt("dimensiones")); 
+                            embarcacion.setDimensiones(rs.getDouble("dimensiones")); 
                             embarcacion.setNumPlazas(rs.getInt("num_plazas"));
                             embarcacion.setPatron(rs.getString("patron")); 
                             return embarcacion;

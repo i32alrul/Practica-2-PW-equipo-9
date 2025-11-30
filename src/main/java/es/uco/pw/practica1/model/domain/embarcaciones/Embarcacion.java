@@ -6,7 +6,7 @@ public class Embarcacion {
     private TipoBarco tipo;
     private String matricula;
     private int num_plazas;
-    private int dimensiones;
+    private double dimensiones;
     private String patron;
 
 
@@ -51,11 +51,11 @@ public class Embarcacion {
         this.num_plazas = num_plazas;
     }
 
-    public int getDimensiones() {
+    public double getDimensiones() {
         return dimensiones;
     }
 
-    public void setDimensiones(int dimensiones) {
+    public void setDimensiones(double dimensiones) {
         this.dimensiones = dimensiones;
     }
 

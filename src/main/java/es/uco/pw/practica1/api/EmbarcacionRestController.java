@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 
 import java.util.List;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController
@@ -28,9 +26,9 @@ public class EmbarcacionRestController {
     public ResponseEntity<List<Embarcacion>> getEmbarcaciones(@RequestParam(required = false) String tipo) {
         List<Embarcacion> embarcaciones;
 
-        if (tipo != null && !tipo.isEmpty()) {
-            // Asumo que existe un método en el repositorio para buscar por tipo
-            embarcaciones = embarcacionRepo.buscarPorTipo(tipo);
+        if (tipo != null && !tipo.trim().isEmpty()) {
+            // Este método busca todas las embarcaciones de un tipo, no solo las disponibles.
+            embarcaciones = embarcacionRepo.buscarPorTipo(tipo.trim());
         } else {
             embarcaciones = embarcacionRepo.obtenerEmbarcaciones();
         }
