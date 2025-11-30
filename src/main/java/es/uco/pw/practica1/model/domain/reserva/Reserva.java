@@ -69,4 +69,6 @@ public class Reserva {
         return String.format("Reserva{id=%d, fecha=%s, plazas=%d, proposito='%s', patron='%s', socio='%s', precio=%.2f€}",
                 id, fechaReserva, plazas, proposito, patron, dniSocio, precio);
     }
+
+    
 }

@@ -166,5 +166,81 @@ public class ReservaRepository extends AbstractRepository {
             throw new RuntimeException("Error al eliminar reserva", e);
         }
     }
+    /**
+     * Obtiene una reserva específica por su identificador.
+     * Requisito: Obtener la información concreta de una reserva dado su identificador.
+     *
+     * @param id Identificador de la reserva.
+     * @return Objeto Reserva o null si no se encuentra.
+     */
+    public Reserva obtenerReserva(int id) {
+        try {
+            String query = sqlQueries.getProperty("obtener-reserva-por-id");
+            if (query == null) {
+                // Query por defecto si no está en el properties
+                query = "SELECT * FROM reserva WHERE id = ?";
+            }
+            // Usamos queryForObject para un solo resultado
+            return jdbcTemplate.queryForObject(query, new RowMapper<Reserva>() {
+                @Override
+                public Reserva mapRow(ResultSet rs, int rowNum) throws SQLException {
+                    Reserva reserva = new Reserva();
+                    reserva.setId(rs.getInt("id"));
+                    reserva.setFechaReserva(
+                        rs.getDate("fechaReserva") != null 
+                            ? rs.getDate("fechaReserva").toLocalDate() 
+                            : LocalDate.now()
+                    );
+                    reserva.setPlazas(rs.getInt("plazas"));
+                    reserva.setProposito(rs.getString("proposito"));
+                    reserva.setPatron(rs.getString("patron"));
+                    reserva.setDniSocio(rs.getString("dniSocio"));
+                    reserva.setPrecio(rs.getDouble("precio"));
+                    return reserva;
+                }
+            }, id);
+        } catch (DataAccessException e) {
+            // Si no encuentra nada, devuelve null en lugar de lanzar excepción
+            return null;
+        }
+    }
 
+    /**
+     * Obtiene la lista de reservas futuras dada una fecha.
+     * Requisito: Obtener la lista de reservas futuras dada una fecha.
+     *
+     * @param fecha Fecha a partir de la cual buscar.
+     * @return Lista de reservas posteriores a la fecha dada.
+     */
+    public List<Reserva> obtenerReservasFuturas(LocalDate fecha) {
+        try {
+            String query = sqlQueries.getProperty("listar-reservas-futuras");
+            if (query == null) {
+                // Query por defecto: busca fechas estrictamente mayores a la dada
+                query = "SELECT * FROM reserva WHERE fechaReserva > ?";
+            }
+            
+            // Reutilizamos el RowMapper anónimo. 
+            // NOTA: Para limpiar código, podrías extraer el RowMapper a una clase interna privada
+            // como hiciste en EmbarcacionRepository, pero aquí lo repito por simplicidad.
+            return jdbcTemplate.query(query, new RowMapper<Reserva>() {
+                @Override
+                public Reserva mapRow(ResultSet rs, int rowNum) throws SQLException {
+                    Reserva reserva = new Reserva();
+                    reserva.setId(rs.getInt("id"));
+                    reserva.setFechaReserva(rs.getDate("fechaReserva").toLocalDate());
+                    reserva.setPlazas(rs.getInt("plazas"));
+                    reserva.setProposito(rs.getString("proposito"));
+                    reserva.setPatron(rs.getString("patron"));
+                    reserva.setDniSocio(rs.getString("dniSocio"));
+                    reserva.setPrecio(rs.getDouble("precio"));
+                    return reserva;
+                }
+            }, java.sql.Date.valueOf(fecha));
+
+        } catch (DataAccessException e) {
+            System.err.println("⚠️ Error al buscar reservas futuras: " + e.getMessage());
+            return List.of(); // Devuelve lista vacía en caso de error
+        }
+    }
 }
