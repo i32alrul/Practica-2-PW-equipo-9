@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,8 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import es.uco.pw.practica1.model.domain.patron.Patron;
 import es.uco.pw.practica1.model.repository.PatronRepository;
-
-import org.springframework.web.bind.annotation.GetMapping;
 
 
 @RestController
@@ -37,6 +36,11 @@ public class PatronRestController {
     // POST /api/patron
     @PostMapping(consumes = "application/json")
     public ResponseEntity<?> crearPatron(@RequestBody Patron nuevoPatron) {
+        // 1. Validar que el DNI es real
+        if (!esDniValido(nuevoPatron.getDni())) {
+            return new ResponseEntity<>("El formato del DNI no es válido.", HttpStatus.BAD_REQUEST);
+        }
+
         Patron existente = patronRepo.obtenerPatronPorDni(nuevoPatron.getDni());
         if (existente != null) {
             return new ResponseEntity<>("Ya existe un patrón con el DNI " + nuevoPatron.getDni(), HttpStatus.CONFLICT);
@@ -51,4 +55,25 @@ public class PatronRestController {
         }
     }
 
+
+    private boolean esDniValido(String dni) {
+        if (dni == null || !dni.matches("\\d{8}[A-HJ-NP-TV-Z]")) {
+            return false;
+        }
+
+        String numeroStr = dni.substring(0, 8);
+        char letra = Character.toUpperCase(dni.charAt(8));
+
+        int numero;
+        try {
+            numero = Integer.parseInt(numeroStr);
+        } catch (NumberFormatException e) {
+            return false; // No debería ocurrir por el regex, pero es una salvaguarda.
+        }
+
+        char[] letrasControl = {'T', 'R', 'W', 'A', 'G', 'M', 'Y', 'F', 'P', 'D', 'X', 'B', 'N', 'J', 'Z', 'S', 'Q', 'V', 'H', 'L', 'C', 'K', 'E'};
+        int resto = numero % 23;
+
+        return letra == letrasControl[resto];
+    }
 }

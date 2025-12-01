@@ -1,14 +1,18 @@
 package es.uco.pw.practica1.api;
 
-import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
-import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-
-import java.util.List;
+import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
+import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 
 
 @RestController
@@ -42,11 +46,6 @@ public class EmbarcacionRestController {
         Embarcacion existente = embarcacionRepo.obtenerEmbarcacionPorMatricula(nuevaEmbarcacion.getMatricula());
         if (existente != null) {
             return new ResponseEntity<>("Ya existe una embarcación con la matrícula " + nuevaEmbarcacion.getMatricula(), HttpStatus.CONFLICT);
-        }
-
-        // Nos aseguramos de que no se asocie un patrón si no se especifica
-        if (nuevaEmbarcacion.getPatron() == null) {
-            nuevaEmbarcacion.setPatron(""); // O null, dependiendo de cómo lo gestione la BD
         }
 
         // Añadimos la nueva embarcación a la base de datos
