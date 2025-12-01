@@ -114,14 +114,14 @@ public class PatronRepository extends AbstractRepository {
     public boolean actualizarPatron(Patron patron) {
         try {
             String query = sqlQueries.getProperty("update-patron");
-            if (query != null) {
+            if (query != null) { 
                 int result = jdbcTemplate.update(query,
-                patron.getDni().strip(),
-                patron.getNombre().strip(),
-                patron.getApellidos().strip(),
-                patron.getFechanacimiento(),
-                patron.getExpiracionTituloPatron()
-            );
+                    patron.getNombre(),
+                    patron.getApellidos(),
+                    patron.getFechanacimiento(),
+                    patron.getExpiracionTituloPatron(),
+                    patron.getDni() // El DNI va al final para la cláusula WHERE
+                );
 
                 return result > 0;
             } else {
@@ -187,9 +187,14 @@ public class PatronRepository extends AbstractRepository {
             throw new RuntimeException("Error accessing patron data", exception);
         }
     }
-        public boolean existePatron(String dni) {
+    
+    public boolean existePatron(String dni) {
         try {
             String query = sqlQueries.getProperty("buscar-patron");
+            if (query == null) {
+                System.err.println("Query 'buscar-patron' not found. Using fallback.");
+                query = "SELECT count(*) FROM patron WHERE dni = ?";
+            }
             Integer count = jdbcTemplate.queryForObject(query, Integer.class, dni);
             return count != null && count > 0;
         } catch (DataAccessException e) {
