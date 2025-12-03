@@ -243,4 +243,26 @@ public class ReservaRepository extends AbstractRepository {
             return List.of(); // Devuelve lista vacía en caso de error
         }
     }
+    /**
+     * Comprueba si una embarcación ya tiene una reserva para una fecha específica.
+     * @param matricula Matrícula del barco.
+     * @param fecha Fecha a comprobar.
+     * @return true si el barco ESTÁ LIBRE (no tiene reservas), false si está ocupado.
+     */
+    public boolean esBarcoLibre(String matricula, LocalDate fecha) {
+        try {
+            String query = sqlQueries.getProperty("check-reserva-barco-fecha");
+            if (query == null) {
+                query = "SELECT COUNT(*) FROM reserva WHERE matriculaEmbarcacion = ? AND fechaReserva = ?";
+            }
+            // Cuenta cuántas reservas hay para ese barco y fecha
+            Integer count = jdbcTemplate.queryForObject(query, Integer.class, matricula, java.sql.Date.valueOf(fecha));
+            
+            // Si count es 0, significa que no hay reservas -> Está libre
+            return count != null && count == 0;
+        } catch (DataAccessException e) {
+            System.err.println("⚠️ Error al comprobar disponibilidad: " + e.getMessage());
+            return false; // Ante la duda, decimos que no está libre para evitar conflictos
+        }
+    }
 }
