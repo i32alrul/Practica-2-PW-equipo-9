@@ -8,7 +8,7 @@ public class Reserva {
     private LocalDate fechaReserva;
     private int plazas;
     private String proposito;
-    private String patron;
+    private String matriculaEmbarcacion; // <--- NUEVO CAMPO (Sustituye a patron)
     private String dniSocio;
     private double precio;
 
@@ -18,18 +18,18 @@ public class Reserva {
         this.plazas = 0;
         this.proposito = "";
         this.id = 0;
-        this.patron = "";
+        this.matriculaEmbarcacion = "";
         this.dniSocio = "";
         this.precio = 0.0;
     }
 
     // --- Constructor completo ---
-    public Reserva(LocalDate fechaReserva, int plazas, String proposito, int id, String patron, String dniSocio) {
+    public Reserva(LocalDate fechaReserva, int plazas, String proposito, int id, String matriculaEmbarcacion, String dniSocio) {
         this.fechaReserva = fechaReserva;
         this.plazas = plazas;
         this.proposito = proposito;
         this.id = id;
-        this.patron = patron;
+        this.matriculaEmbarcacion = matriculaEmbarcacion; // Guardamos la matrícula
         this.dniSocio = dniSocio;
         calcularPrecio(); // 💶 calcula automáticamente el precio
     }
@@ -50,8 +50,9 @@ public class Reserva {
     public String getProposito() { return proposito; }
     public void setProposito(String proposito) { this.proposito = proposito; }
 
-    public String getPatron() { return patron; }
-    public void setPatron(String patron) { this.patron = patron; }
+    // --- NUEVOS GETTER Y SETTER PARA MATRICULA ---
+    public String getMatriculaEmbarcacion() { return matriculaEmbarcacion; }
+    public void setMatriculaEmbarcacion(String matriculaEmbarcacion) { this.matriculaEmbarcacion = matriculaEmbarcacion; }
 
     public String getDniSocio() { return dniSocio; }
     public void setDniSocio(String dniSocio) { this.dniSocio = dniSocio; }
@@ -66,9 +67,7 @@ public class Reserva {
 
     @Override
     public String toString() {
-        return String.format("Reserva{id=%d, fecha=%s, plazas=%d, proposito='%s', patron='%s', socio='%s', precio=%.2f€}",
-                id, fechaReserva, plazas, proposito, patron, dniSocio, precio);
+        return String.format("Reserva{id=%d, fecha=%s, plazas=%d, proposito='%s', barco='%s', socio='%s', precio=%.2f€}",
+                id, fechaReserva, plazas, proposito, matriculaEmbarcacion, dniSocio, precio);
     }
-
-    
 }
