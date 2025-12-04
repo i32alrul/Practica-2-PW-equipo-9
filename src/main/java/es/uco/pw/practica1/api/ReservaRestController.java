@@ -64,4 +64,35 @@ public class ReservaRestController {
         }
         return ResponseEntity.ok(reservas);
     }
+    /**
+     * SEMANA 2 - Cancelar reserva.
+     * Requisito: Cancelar una reserva de actividad que aún no se haya realizado.
+     * Endpoint: DELETE /api/reservas/{id}
+     */
+    @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
+    public ResponseEntity<Void> cancelarReserva(@org.springframework.web.bind.annotation.PathVariable int id) {
+        
+        // 1. Buscamos la reserva para comprobar su fecha
+        Reserva reserva = reservaRepository.obtenerReserva(id);
+        
+        if (reserva == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // 2. Comprobamos si la actividad ya se ha realizado (es pasada o es hoy)
+        // Si la fecha es anterior a mañana (es decir, es hoy o antes), no se puede cancelar.
+        if (reserva.getFechaReserva().isBefore(java.time.LocalDate.now().plusDays(1))) {
+            // Devolvemos 409 Conflict indicando que no se puede borrar algo ya pasado
+            return ResponseEntity.status(org.springframework.http.HttpStatus.CONFLICT).build();
+        }
+
+        // 3. Eliminamos la reserva
+        boolean eliminado = reservaRepository.eliminarReserva(id);
+
+        if (eliminado) {
+            return ResponseEntity.noContent().build(); // 204 No Content (Éxito)
+        } else {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 }
