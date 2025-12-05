@@ -71,7 +71,16 @@ CREATE TABLE IF NOT EXISTS alquiler (
     CONSTRAINT fk_alquiler_socio FOREIGN KEY (dniSocio) REFERENCES socio(dni),
     CONSTRAINT fk_alquiler_embarcacion FOREIGN KEY (matriculaEmbarcacion) REFERENCES embarcacion(matricula)
 );
-
+-- =======================
+-- TABLA PASAJEROS
+-- =======================
+CREATE TABLE pasajeros (
+    idAlquiler INT NOT NULL,
+    dniSocio VARCHAR(15) NOT NULL,
+    PRIMARY KEY(idAlquiler, dniSocio),
+    FOREIGN KEY (idAlquiler) REFERENCES alquiler(id),
+    FOREIGN KEY (dniSocio) REFERENCES socio(dni)
+);
 -- =======================
 --  TABLA RESERVA
 -- =======================
