@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.model.domain.alquiler;
+package es.uco.pw.practica1.model.domain.pasajeros;
 
 /**
  * Representa la relación entre un Alquiler y un Socio que participa como pasajero.

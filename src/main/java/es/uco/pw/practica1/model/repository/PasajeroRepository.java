@@ -49,7 +49,7 @@ public class PasajeroRepository extends AbstractRepository {
         }
 
         try {
-            String query = sqlQueries.getProperty("insert-pasajero-alquiler");
+            String query = sqlQueries.getProperty("insert-pasajero");
             
             // MEJORA: Usamos batchUpdate para insertar todos los pasajeros en una sola operación.
             // Es mucho más eficiente que un bucle con múltiples llamadas a la BD.

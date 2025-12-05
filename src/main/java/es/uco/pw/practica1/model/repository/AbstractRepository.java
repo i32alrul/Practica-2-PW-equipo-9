@@ -3,6 +3,7 @@ package es.uco.pw.practica1.model.repository;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
@@ -59,14 +60,16 @@ public abstract class AbstractRepository {
 
             if (inputStream != null) {
                 sqlQueries.load(inputStream);
-                System.out.println(" SQL properties loaded successfully: " + sqlQueriesFileName);
+                // System.out.println(" SQL properties loaded successfully: " + sqlQueriesFileName); // Opcional: se puede comentar para limpiar la consola
             } else {
-                System.err.println(" Could not find " + sqlQueriesFileName + " in resources folder");
+                // Si el archivo no se encuentra, es un error crítico. Lanzamos una excepción.
+                String errorMessage = "Could not find " + sqlQueriesFileName + " in resources folder. Check the path.";
+                System.err.println("❌ " + errorMessage);
+                throw new IOException(errorMessage);
             }
 
         } catch (IOException e) {
-            System.err.println("Error loading SQL queries from " + sqlQueriesFileName);
-            e.printStackTrace();
+            throw new RuntimeException("Fatal error: Could not load SQL queries from " + sqlQueriesFileName, e);
         }
     }
 }

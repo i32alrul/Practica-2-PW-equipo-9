@@ -4,6 +4,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import es.uco.pw.practica1.model.domain.alquiler.Alquiler;
@@ -12,12 +13,12 @@ import es.uco.pw.practica1.model.repository.AlquilerRepository;
 import es.uco.pw.practica1.model.repository.SocioRepository;
 import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
 /**
  * Controlador encargado de gestionar la inserción de nuevos alquileres.
- * <p>
- * Proporciona la vista del formulario y procesa la creación del alquiler,
- * validando socio, embarcación, fechas y disponibilidad.
- * </p>
  */
 @Controller
 public class InsertarAlquilerController {
@@ -26,13 +27,6 @@ public class InsertarAlquilerController {
     private final SocioRepository socioRepository;
     private final EmbarcacionRepository embarcacionRepository;
 
-    /**
-     * Constructor del controlador que inicializa los repositorios necesarios.
-     *
-     * @param alquilerRepository repositorio para operaciones de alquileres
-     * @param socioRepository repositorio para operaciones sobre socios
-     * @param embarcacionRepository repositorio para embarcaciones
-     */
     public InsertarAlquilerController(AlquilerRepository alquilerRepository,
                                       SocioRepository socioRepository,
                                       EmbarcacionRepository embarcacionRepository) {
@@ -41,11 +35,6 @@ public class InsertarAlquilerController {
         this.embarcacionRepository = embarcacionRepository;
     }
 
-    /**
-     * Muestra el formulario para registrar un nuevo alquiler.
-     *
-     * @return objeto {@link ModelAndView} con la vista del formulario y un objeto {@link Alquiler} vacío
-     */
     @GetMapping("/insertarAlquiler")
     public ModelAndView mostrarFormulario() {
         ModelAndView mv = new ModelAndView("insertarAlquilerView");
@@ -53,38 +42,26 @@ public class InsertarAlquilerController {
         return mv;
     }
 
-    /**
-     * Procesa la solicitud de inserción de un nuevo alquiler.
-     * <p>
-     * Incluye validaciones de:
-     * <ul>
-     *     <li>Existencia del socio</li>
-     *     <li>Existencia de la embarcación</li>
-     *     <li>Fechas coherentes</li>
-     *     <li>Disponibilidad de la embarcación en el rango solicitado</li>
-     * </ul>
-     * También calcula automáticamente el precio y el nombre del titular.
-     * </p>
-     *
-     * @param alquiler objeto {@link Alquiler} recibido desde el formulario
-     * @return objeto {@link ModelAndView} con la vista y un mensaje del resultado
-     */
     @PostMapping("/insertarAlquiler")
-    public ModelAndView insertarAlquiler(@ModelAttribute("alquiler") Alquiler alquiler) {
+    public ModelAndView insertarAlquiler(@ModelAttribute("alquiler") Alquiler alquiler,
+                                         @RequestParam(name = "dnisPasajeros", required = false) String dnisPasajeros) {
         ModelAndView mv = new ModelAndView("insertarAlquilerView");
 
         try {
-            // === VALIDACIÓN DE SOCIO ===
+            // =========================================================
+            // 1. VALIDACIÓN DEL TITULAR (SOCIO RESPONSABLE)
+            // =========================================================
             Socio socio = socioRepository.obtenerSocioPorDni(alquiler.getDniSocio());
             if (socio == null) {
-                mv.addObject("mensaje", "❌ El DNI introducido no pertenece a ningún socio registrado.");
+                mv.addObject("mensaje", "❌ El DNI del titular no pertenece a ningún socio registrado.");
                 return mv;
             }
-
-            // ➤ Asignar automáticamente el titular
+            // Asignar nombre del titular automáticamente
             alquiler.setTitular(socio.getNombre() + " " + socio.getApellidos());
 
-            // === VALIDACIÓN DE EMBARCACIÓN ===
+            // =========================================================
+            // 2. VALIDACIÓN DE LA EMBARCACIÓN
+            // =========================================================
             boolean embarcacionExiste = embarcacionRepository.obtenerEmbarcaciones().stream()
                     .anyMatch(e -> e.getMatricula().equalsIgnoreCase(alquiler.getMatriculaEmbarcacion()));
 
@@ -93,14 +70,18 @@ public class InsertarAlquilerController {
                 return mv;
             }
 
-            // === VALIDACIÓN DE FECHAS ===
+            // =========================================================
+            // 3. VALIDACIÓN DE FECHAS
+            // =========================================================
             if (alquiler.getFechaInicio() == null || alquiler.getFechaFin() == null ||
                 alquiler.getFechaFin().isBefore(alquiler.getFechaInicio())) {
-                mv.addObject("mensaje", "❌ Las fechas no son válidas.");
+                mv.addObject("mensaje", "❌ Las fechas no son válidas (la fecha fin es anterior a la inicio).");
                 return mv;
             }
 
-            // === COMPROBAR OCUPACIÓN ===
+            // =========================================================
+            // 4. COMPROBAR DISPONIBILIDAD (SI YA ESTÁ ALQUILADA)
+            // =========================================================
             boolean ocupada = alquilerRepository.obtenerAlquileres().stream().anyMatch(a ->
                 a.getMatriculaEmbarcacion().equalsIgnoreCase(alquiler.getMatriculaEmbarcacion()) &&
                 !(alquiler.getFechaFin().isBefore(a.getFechaInicio()) ||
@@ -108,22 +89,49 @@ public class InsertarAlquilerController {
             );
 
             if (ocupada) {
-                mv.addObject("mensaje", "❌ La embarcación ya está alquilada en esas fechas.");
+                mv.addObject("mensaje", "❌ La embarcación ya está reservada en esas fechas.");
                 return mv;
             }
 
-            // === CALCULAR PRECIO ===
+            // =========================================================
+            // 5. VALIDACIÓN Y PROCESADO DE PASAJEROS (CRÍTICO)
+            // =========================================================
+            if (dnisPasajeros != null && !dnisPasajeros.trim().isEmpty()) {
+                
+                // A) Limpiamos la lista (quitamos espacios y vacíos)
+                List<String> listaDnis = Arrays.stream(dnisPasajeros.split(","))
+                                               .map(String::trim)
+                                               .filter(dni -> !dni.isEmpty())
+                                               .collect(Collectors.toList());
+
+                // B) VERIFICAMOS QUE CADA PASAJERO SEA UN SOCIO REAL
+                // Esto es obligatorio porque tu BD tiene una Foreign Key que apunta a 'socio'
+                for (String dniPasajero : listaDnis) {
+                    if (socioRepository.obtenerSocioPorDni(dniPasajero) == null) {
+                        mv.addObject("mensaje", "❌ Error: El pasajero con DNI " + dniPasajero + " no está registrado como socio.");
+                        return mv; // Detenemos el proceso aquí
+                    }
+                }
+
+                // C) Si todos existen, los añadimos al objeto Alquiler
+                alquiler.setDnisPasajeros(listaDnis);
+            }
+
+            // =========================================================
+            // 6. CALCULAR PRECIO Y GUARDAR
+            // =========================================================
             alquiler.calcularPrecio();
 
-            // === INSERTAR EN BD ===
+            // Llamamos al repositorio (que debe ejecutar el INSERT del alquiler + el INSERT de los pasajeros)
             boolean exito = alquilerRepository.addAlquiler(alquiler);
 
             mv.addObject("mensaje",
-                exito ? "✅ Alquiler registrado correctamente. Titular: " + alquiler.getTitular()
-                      : "⚠️ No se pudo insertar el alquiler");
+                exito ? "✅ Alquiler registrado correctamente. Precio: " + alquiler.getPrecio() + "€"
+                      : "⚠️ Hubo un error técnico al guardar el alquiler en la base de datos.");
 
         } catch (Exception e) {
-            mv.addObject("mensaje", "❌ Error al insertar: " + e.getMessage());
+            e.printStackTrace(); // Imprime el error en la consola del servidor para que lo veas
+            mv.addObject("mensaje", "❌ Error inesperado: " + e.getMessage());
         }
 
         return mv;
