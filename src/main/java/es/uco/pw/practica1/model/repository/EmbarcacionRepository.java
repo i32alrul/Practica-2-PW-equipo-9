@@ -2,6 +2,7 @@ package es.uco.pw.practica1.model.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.dao.DataAccessException;
@@ -70,7 +71,7 @@ public class EmbarcacionRepository extends AbstractRepository {
                         embarcacion.getNombre(),
                         embarcacion.getTipo().name(),
                         embarcacion.getDimensiones(),
-                        embarcacion.getNum_plazas(),
+                        embarcacion.getNumPlazas(),
                         embarcacion.getPatron()
                 );
                 return result > 0;
@@ -213,13 +214,19 @@ public class EmbarcacionRepository extends AbstractRepository {
             embarcacion.setNombre(rs.getString("nombre"));
             embarcacion.setTipo(TipoBarco.valueOf(rs.getString("tipo")));
             embarcacion.setDimensiones(rs.getInt("dimensiones"));
-            embarcacion.setNum_plazas(rs.getInt("num_plazas"));
+            embarcacion.setNumPlazas(rs.getInt("numPlazas"));
             embarcacion.setPatron(rs.getString("patron"));
             return embarcacion;
         }
     }
-
-
-
+    public List<Embarcacion> buscarEmbarcacionesDisponibles(LocalDate inicio, LocalDate fin) {
+    try {
+        String query = sqlQueries.getProperty("buscar-embarcaciones-disponibles-por-fecha");
+        return jdbcTemplate.query(query, new EmbarcacionRowMapper(), inicio, fin);
+    } catch (DataAccessException e) {
+        System.err.println("⚠ Error buscando embarcaciones disponibles: " + e.getMessage());
+        return List.of();
+    }
+}
 
 }

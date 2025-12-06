@@ -6,17 +6,17 @@ public class Embarcacion {
     private String nombre;
     private TipoBarco tipo;
     private int dimensiones;
-    private int num_plazas;
+    private int numPlazas; // <-- nombre JavaBean CORRECTO
     private String patron; // puede ser null
 
     public Embarcacion() {}
 
-    public Embarcacion(String matricula, String nombre, TipoBarco tipo, int dimensiones, int num_plazas, String patron) {
+    public Embarcacion(String matricula, String nombre, TipoBarco tipo, int dimensiones, int numPlazas, String patron) {
         this.matricula = matricula;
         this.nombre = nombre;
         this.tipo = tipo;
         this.dimensiones = dimensiones;
-        this.num_plazas = num_plazas;
+        this.numPlazas = numPlazas;
         this.patron = patron;
     }
 
@@ -32,8 +32,8 @@ public class Embarcacion {
     public int getDimensiones() { return dimensiones; }
     public void setDimensiones(int dimensiones) { this.dimensiones = dimensiones; }
 
-    public int getNum_plazas() { return num_plazas; }
-    public void setNum_plazas(int num_plazas) { this.num_plazas = num_plazas; }
+    public int getNumPlazas() { return numPlazas; }
+    public void setNumPlazas(int numPlazas) { this.numPlazas = numPlazas; }
 
     public String getPatron() { return patron; }
     public void setPatron(String patron) { this.patron = patron; }

@@ -100,7 +100,7 @@ public class AlquilerRepository extends AbstractRepository {
                     // OJO: Asegúrate de que TipoBarco.valueOf funciona (o usa rs.getString si da error)
                     e.setTipo(TipoBarco.valueOf(rs.getString("tipo"))); 
                     e.setDimensiones(rs.getInt("dimensiones"));
-                    e.setNum_plazas(rs.getInt("num_plazas"));
+                    e.setNumPlazas(rs.getInt("numPlazas"));
                     e.setPatron(rs.getString("patron"));
                     return e;
                 }

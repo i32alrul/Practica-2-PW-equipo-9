@@ -51,11 +51,11 @@
         <label>Tipo:</label>
         <select th:field="*{tipo}" required>
             <option value="">Seleccione un tipo</option>
-            <option th:each="tipo : ${tiposBarco}" 
-                    th:if="${tipo != T(es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco).NONE}" 
-                    th:value="${tipo}" 
-                    th:text="${tipo}">
+            <option th:each="tipo : ${tiposBarco}"
+            th:value="${tipo}"
+            th:text="${tipo}">
             </option>
+
         </select><br><br>
 
         <label>Dimensiones (metros):</label>

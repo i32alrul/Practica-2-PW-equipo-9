@@ -132,8 +132,8 @@ public class ReservaRestController {
         }
 
         // 4. Validación: ¿Tiene capacidad suficiente? (Requisito del enunciado)
-        if (barco.getNum_plazas() < nuevaReserva.getPlazas()) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body("Plazas insuficientes. Máximo: " + barco.getNum_plazas());
+        if (barco.getNumPlazas() < nuevaReserva.getPlazas()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Plazas insuficientes. Máximo: " + barco.getNumPlazas());
         }
 
         // 5. Validación: ¿Está disponible en esa fecha? (Requisito del enunciado)
@@ -197,8 +197,8 @@ public class ReservaRestController {
         // --- VALIDAR CAMBIO DE PLAZAS ---
         if (cambios.getPlazas() > 0) {
             // Regla: No superar capacidad máxima
-            if (cambios.getPlazas() > barco.getNum_plazas()) {
-                return ResponseEntity.status(HttpStatus.CONFLICT).body("El número de plazas excede la capacidad del barco (" + barco.getNum_plazas() + ").");
+            if (cambios.getPlazas() > barco.getNumPlazas()) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("El número de plazas excede la capacidad del barco (" + barco.getNumPlazas() + ").");
             }
             // Aplicar cambio y recalcular precio
             reservaActual.setPlazas(cambios.getPlazas());

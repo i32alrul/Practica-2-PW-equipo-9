@@ -1,8 +1,10 @@
 package es.uco.pw.practica1.model.repository;
 
+import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.time.LocalDate;
 
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -34,81 +36,79 @@ public class SocioRepository extends AbstractRepository {
         }
     }
 
+    /** Obtener todos los socios */
     public List<Socio> obtenerSocios() {
-        try {
-            return jdbcTemplate.query(sqlQueries.getProperty("listar-socios"), new SocioRowMapper());
-        } catch (DataAccessException e) { return List.of(); }
+        return jdbcTemplate.query(
+                sqlQueries.getProperty("listar-socios"), new SocioRowMapper());
     }
 
+    /** Buscar socio por DNI */
     public Socio obtenerSocioPorDni(String dni) {
         try {
-            String query = sqlQueries.getProperty("obtener-socio-por-dni");
+            String query = sqlQueries.getProperty("buscar-socio-por-dni");
             return jdbcTemplate.queryForObject(query, new SocioRowMapper(), dni);
-        } catch (DataAccessException e) { return null; }
+        } catch (Exception e) {
+            return null;
+        }
     }
 
+    /** Insertar nuevo socio */
     public boolean addSocio(Socio socio) {
         try {
-            return jdbcTemplate.update(sqlQueries.getProperty("insert-socio"),
+            return jdbcTemplate.update(
+                    sqlQueries.getProperty("insert-socio"),
                     socio.getDni(),
                     socio.getNombre(),
                     socio.getApellidos(),
                     socio.getDireccion(),
-                    socio.getFechaNacimiento(),
-                    socio.getFechaInscripcion(),
+                    Date.valueOf(socio.getFechaNacimiento()),
+                    Date.valueOf(LocalDate.now()),
                     socio.getIdInscripcion()
             ) > 0;
-        } catch (DataAccessException e) { return false; }
+        } catch (DataAccessException e) {
+            return false;
+        }
     }
 
-    // --- MÉTODOS NUEVOS PARA COMPLETAR EL REST CONTROLLER ---
-
+    /** Actualizar datos */
     public boolean actualizarSocio(Socio socio) {
-        try {
-            return jdbcTemplate.update(sqlQueries.getProperty("update-socio"),
-                    socio.getNombre(),
-                    socio.getApellidos(),
-                    socio.getDireccion(),
-                    socio.getFechaNacimiento(),
-                    socio.getFechaInscripcion(),
-                    socio.getIdInscripcion(),
-                    socio.getDni() // WHERE dni = ?
-            ) > 0;
-        } catch (DataAccessException e) { return false; }
+        return jdbcTemplate.update(
+                sqlQueries.getProperty("update-socio"),
+                socio.getNombre(),
+                socio.getApellidos(),
+                socio.getDireccion(),
+                Date.valueOf(socio.getFechaNacimiento()),
+                Date.valueOf(socio.getFechaInscripcion()),
+                socio.getIdInscripcion(),
+                socio.getDni()
+        ) > 0;
     }
 
+    /** Eliminar socio */
     public boolean eliminarSocio(String dni) {
-        try {
-            return jdbcTemplate.update(sqlQueries.getProperty("delete-socio"), dni) > 0;
-        } catch (DataAccessException e) { return false; }
+        return jdbcTemplate.update(sqlQueries.getProperty("delete-socio"), dni) > 0;
     }
-    /**
-     * Obtiene todos los socios vinculados a una inscripción.
-     */
-    public List<Socio> getSociosByInscripcionId(int idInscripcion) {
+
+    /** Obtener socios relacionados a una inscripción */
+    public List<Socio> getSociosByInscripcionId(int id) {
         try {
             return jdbcTemplate.query(
-                sqlQueries.getProperty("listar-socios-por-inscripcion"), 
-                new SocioRowMapper(), 
-                idInscripcion
+                    sqlQueries.getProperty("listar-socios-por-inscripcion"),
+                    new SocioRowMapper(),
+                    id
             );
-        } catch (DataAccessException e) { return List.of(); }
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 
-    /**
-     * Actualiza el ID de inscripción de un socio (para vincular o desvincular).
-     * Si idInscripcion es 0 o null, lo desvincula (set null).
-     */
+    /** Cambiar inscripción de un socio */
     public boolean actualizarIdInscripcionPorDni(String dni, Integer idInscripcion) {
-        try {
-            // Si el ID es 0, lo tratamos como NULL en la base de datos
-            Object valorId = (idInscripcion == null || idInscripcion == 0) ? null : idInscripcion;
-            
-            return jdbcTemplate.update(
-                sqlQueries.getProperty("update-id-inscripcion-socio"), 
-                valorId, 
+        Object valor = (idInscripcion == null || idInscripcion == 0) ? null : idInscripcion;
+        return jdbcTemplate.update(
+                sqlQueries.getProperty("update-id-inscripcion-socio"),
+                valor,
                 dni
-            ) > 0;
-        } catch (DataAccessException e) { return false; }
+        ) > 0;
     }
 }

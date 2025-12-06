@@ -1,6 +1,7 @@
 package es.uco.pw.practica1.model.domain.alquiler;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 public class Alquiler {
 
@@ -14,18 +15,18 @@ public class Alquiler {
     public Alquiler() {}
 
     public Alquiler(int id, String dniSocio, String matriculaEmbarcacion,
-                    LocalDate fechaInicio, LocalDate fechaFin, double precio) {
+                    LocalDate fechaInicio, LocalDate fechaFin) {
         this.id = id;
         this.dniSocio = dniSocio;
         this.matriculaEmbarcacion = matriculaEmbarcacion;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
-        this.precio = precio;
+        calcularPrecio();
     }
 
     public Alquiler(String dniSocio, String matriculaEmbarcacion,
-                    LocalDate fechaInicio, LocalDate fechaFin, double precio) {
-        this(0, dniSocio, matriculaEmbarcacion, fechaInicio, fechaFin, precio);
+                    LocalDate fechaInicio, LocalDate fechaFin) {
+        this(0, dniSocio, matriculaEmbarcacion, fechaInicio, fechaFin);
     }
 
     public int getId() { return id; }
@@ -46,9 +47,21 @@ public class Alquiler {
     public double getPrecio() { return precio; }
     public void setPrecio(double precio) { this.precio = precio; }
 
+    public void calcularPrecio() {
+        if (fechaInicio != null && fechaFin != null) {
+            long dias = ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1;
+            this.precio = dias * 50.0; // Precio fijo 50 €/día
+        }
+    }
+
     @Override
     public String toString() {
-        return String.format("Alquiler{id=%d, dni='%s', matricula='%s', inicio=%s, fin=%s, precio=%.2f}",
-                id, dniSocio, matriculaEmbarcacion, fechaInicio, fechaFin, precio);
+        return "Alquiler{id=" + id +
+                ", dniSocio='" + dniSocio + '\'' +
+                ", matriculaEmbarcacion='" + matriculaEmbarcacion + '\'' +
+                ", fechaInicio=" + fechaInicio +
+                ", fechaFin=" + fechaFin +
+                ", precio=" + precio +
+                '}';
     }
 }

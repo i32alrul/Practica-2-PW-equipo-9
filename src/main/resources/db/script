@@ -36,16 +36,18 @@ CREATE TABLE IF NOT EXISTS socio (
 -- =======================
 --  TABLA PATRON
 -- =======================
+-- =======================
+--  TABLA PATRON
+--  Versión corregida: patrón independiente de socio
+-- =======================
 CREATE TABLE IF NOT EXISTS patron (
     dni VARCHAR(64) PRIMARY KEY,
     nombre VARCHAR(64) NOT NULL,
     apellidos VARCHAR(64) NOT NULL,
     fechaNacimiento DATE NOT NULL,
-    expiracionTituloPatron DATE NOT NULL,
-    CONSTRAINT fk_patron_socio FOREIGN KEY (dni)
-        REFERENCES socio(dni)
-        ON DELETE CASCADE
+    expiracionTituloPatron DATE NOT NULL
 );
+
 
 -- =======================
 --  TABLA EMBARCACION

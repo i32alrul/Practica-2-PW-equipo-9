@@ -1,5 +1,4 @@
 package es.uco.pw.practica1.model.domain.patron;
-
 import java.time.LocalDate;
 
 public class Patron {
