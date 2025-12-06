@@ -153,7 +153,6 @@ public class InscripcionRestController {
         }
 
         inscripcion.setTipo(TipoInscripcion.FAMILIAR);
-        inscripcion.recalcularCuota();
 
         boolean ok = inscripcionRepo.updateInscripcion(inscripcion);
 
@@ -178,10 +177,6 @@ public ResponseEntity<?> addFamiliar(@PathVariable int id, @PathVariable String 
 
     socioRepo.actualizarIdInscripcionPorDni(dni, id);
 
-    // recalcular cuota
-    insc.setFamiliares(socioRepo.getSociosByInscripcionId(id));
-    insc.recalcularCuota();
-    inscripcionRepo.updateInscripcion(insc);
 
     return new ResponseEntity<>(insc, HttpStatus.OK);
 }
@@ -201,10 +196,6 @@ public ResponseEntity<?> removeFamiliar(@PathVariable int id, @PathVariable Stri
         return new ResponseEntity<>("Ese socio no pertenece a la inscripción", HttpStatus.CONFLICT);
 
     socioRepo.actualizarIdInscripcionPorDni(dni, 0);
-
-    insc.setFamiliares(socioRepo.getSociosByInscripcionId(id));
-    insc.recalcularCuota();
-    inscripcionRepo.updateInscripcion(insc);
 
     return new ResponseEntity<>(insc, HttpStatus.OK);
 }
@@ -235,4 +226,3 @@ public ResponseEntity<?> eliminarInscripcion(@PathVariable String dniTitular) {
 }
 
 }
-

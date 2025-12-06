@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -27,15 +28,15 @@ public class ReservaRepository extends AbstractRepository {
      * RowMapper reutilizable.
      * Convierte la fila de la BD al objeto Reserva usando la nueva columna 'matriculaEmbarcacion'.
      */
-    private final RowMapper<Reserva> reservaMapper = new RowMapper<Reserva>() {
+    private static class ReservaRowMapper implements RowMapper<Reserva> {
         @Override
         public Reserva mapRow(ResultSet rs, int rowNum) throws SQLException {
             Reserva reserva = new Reserva();
             reserva.setId(rs.getInt("id"));
             reserva.setFechaReserva(
                 rs.getDate("fechaReserva") != null 
-                    ? rs.getDate("fechaReserva").toLocalDate() 
-                    : LocalDate.now()
+                    ? rs.getDate("fechaReserva").toLocalDate()
+                    : null
             );
             reserva.setPlazas(rs.getInt("plazas"));
             reserva.setProposito(rs.getString("proposito"));
@@ -47,14 +48,19 @@ public class ReservaRepository extends AbstractRepository {
             reserva.setPrecio(rs.getDouble("precio"));
             return reserva;
         }
-    };
+    }
 
     /**
      * Obtiene la lista completa de reservas.
      */
     public List<Reserva> obtenerReservas() {
         try {
-            return jdbcTemplate.query(sqlQueries.getProperty("listar-reservas"), reservaMapper);
+            String query = sqlQueries.getProperty("listar-reservas");
+            if (query == null) {
+                System.err.println("❌ Query 'listar-reservas' no encontrada en sql.properties");
+                return List.of();
+            }
+            return jdbcTemplate.query(query, new ReservaRowMapper());
         } catch (DataAccessException e) {
             System.err.println("⚠️ Error al recuperar reservas: " + e.getMessage());
             return List.of();
@@ -66,9 +72,17 @@ public class ReservaRepository extends AbstractRepository {
      */
     public Reserva obtenerReserva(int id) {
         try {
-            return jdbcTemplate.queryForObject(sqlQueries.getProperty("obtener-reserva-por-id"), reservaMapper, id);
-        } catch (DataAccessException e) {
+            String query = sqlQueries.getProperty("obtener-reserva-por-id");
+            if (query == null) {
+                System.err.println("❌ Query 'obtener-reserva-por-id' no encontrada en sql.properties");
+                return null;
+            }
+            return jdbcTemplate.queryForObject(query, new ReservaRowMapper(), id);
+        } catch (EmptyResultDataAccessException e) {
             return null;
+        } catch (DataAccessException e) {
+            System.err.println("⚠️ Error al obtener reserva por ID: " + e.getMessage());
+            throw new RuntimeException("Error al acceder a los datos de la reserva", e);
         }
     }
 
@@ -77,11 +91,13 @@ public class ReservaRepository extends AbstractRepository {
      */
     public List<Reserva> obtenerReservasFuturas(LocalDate fecha) {
         try {
-            return jdbcTemplate.query(
-                sqlQueries.getProperty("listar-reservas-futuras"), 
-                reservaMapper, 
-                java.sql.Date.valueOf(fecha)
-            );
+            String query = sqlQueries.getProperty("listar-reservas-futuras");
+            if (query == null) {
+                System.err.println("❌ Query 'listar-reservas-futuras' no encontrada en sql.properties");
+                return List.of();
+            }
+            return jdbcTemplate.query(query,
+                new ReservaRowMapper(), java.sql.Date.valueOf(fecha));
         } catch (DataAccessException e) {
             System.err.println("⚠️ Error al buscar reservas futuras: " + e.getMessage());
             return List.of();
@@ -94,10 +110,15 @@ public class ReservaRepository extends AbstractRepository {
      */
     public boolean addReserva(Reserva reserva) {
         try {
-            reserva.calcularPrecio();
+            String query = sqlQueries.getProperty("insert-reserva");
+            if (query == null) {
+                System.err.println("❌ Query 'insert-reserva' no encontrada en sql.properties");
+                return false;
+            }
+            // La llamada a calcularPrecio() se elimina, es responsabilidad de la capa de servicio.
             // El orden de los interrogantes (?) coincide con sql.properties:
             // fecha, plazas, proposito, MATRICULA, socio, precio
-            return jdbcTemplate.update(sqlQueries.getProperty("insert-reserva"),
+            return jdbcTemplate.update(query,
                 java.sql.Date.valueOf(reserva.getFechaReserva()),
                 reserva.getPlazas(),
                 reserva.getProposito(),
@@ -116,8 +137,13 @@ public class ReservaRepository extends AbstractRepository {
      */
     public boolean actualizarReserva(Reserva reserva) {
         try {
-            reserva.calcularPrecio();
-            return jdbcTemplate.update(sqlQueries.getProperty("update-reserva"),
+            String query = sqlQueries.getProperty("update-reserva");
+            if (query == null) {
+                System.err.println("❌ Query 'update-reserva' no encontrada en sql.properties");
+                return false;
+            }
+            // La llamada a calcularPrecio() se elimina, es responsabilidad de la capa de servicio.
+            return jdbcTemplate.update(query,
                 java.sql.Date.valueOf(reserva.getFechaReserva()),
                 reserva.getPlazas(),
                 reserva.getProposito(),
@@ -137,7 +163,12 @@ public class ReservaRepository extends AbstractRepository {
      */
     public boolean eliminarReserva(int id) {
         try {
-            return jdbcTemplate.update(sqlQueries.getProperty("delete-reserva"), id) > 0;
+            String query = sqlQueries.getProperty("delete-reserva");
+            if (query == null) {
+                System.err.println("❌ Query 'delete-reserva' no encontrada en sql.properties");
+                return false;
+            }
+            return jdbcTemplate.update(query, id) > 0;
         } catch (DataAccessException e) {
             System.err.println("⚠️ Error al eliminar reserva: " + e.getMessage());
             return false;

@@ -142,8 +142,7 @@ public class ReservaRestController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("La embarcación ya está reservada para esa fecha.");
         }
 
-        // 6. Calcular precio y Guardar
-        nuevaReserva.calcularPrecio(); 
+        // 6. Guardar (el cálculo de precio se elimina de aquí)
         
         boolean guardado = reservaRepository.addReserva(nuevaReserva);
 
@@ -203,7 +202,6 @@ public class ReservaRestController {
             }
             // Aplicar cambio y recalcular precio
             reservaActual.setPlazas(cambios.getPlazas());
-            reservaActual.calcularPrecio(); 
         }
 
         // --- CAMBIO DE PROPÓSITO ---
