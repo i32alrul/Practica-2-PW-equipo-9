@@ -17,7 +17,7 @@ import org.springframework.http.HttpStatus;
 
 import es.uco.pw.practica1.model.domain.reserva.Reserva;
 import es.uco.pw.practica1.model.repository.ReservaRepository;
-import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
+//import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
 
 @RestController
 @RequestMapping("/api/reservas")

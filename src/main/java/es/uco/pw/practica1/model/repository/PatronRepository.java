@@ -2,7 +2,7 @@ package es.uco.pw.practica1.model.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
+//import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.dao.DataAccessException;

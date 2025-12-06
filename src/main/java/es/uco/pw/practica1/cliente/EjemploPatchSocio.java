@@ -6,7 +6,7 @@ import org.springframework.web.client.RestTemplate;
 
 import es.uco.pw.practica1.model.domain.socio.Socio;
 
-import java.time.LocalDate;
+//import java.time.LocalDate;
 
 public class EjemploPatchSocio {
 
