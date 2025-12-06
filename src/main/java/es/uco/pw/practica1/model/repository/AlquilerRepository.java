@@ -1,9 +1,9 @@
 package es.uco.pw.practica1.model.repository;
 
+import java.sql.Date;
 import java.sql.ResultSet;
-import java.sql.Date;
 import java.sql.SQLException;
-import java.sql.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.dao.DataAccessException;
@@ -12,6 +12,8 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import es.uco.pw.practica1.model.domain.alquiler.Alquiler;
+import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
+import es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco; // Asegúrate de tener este Enum
 
 @Repository
 public class AlquilerRepository extends AbstractRepository {
@@ -21,9 +23,6 @@ public class AlquilerRepository extends AbstractRepository {
         setSQLQueriesFileName("db/sql.properties");
     }
 
-    /**
-     * RowMapper reutilizable para convertir filas de la base de datos en objetos Alquiler.
-     */
     private static class AlquilerRowMapper implements RowMapper<Alquiler> {
         @Override
         public Alquiler mapRow(ResultSet rs, int rowNum) throws SQLException {
@@ -31,7 +30,6 @@ public class AlquilerRepository extends AbstractRepository {
             alquiler.setId(rs.getInt("id"));
             alquiler.setDniSocio(rs.getString("dniSocio"));
             alquiler.setMatriculaEmbarcacion(rs.getString("matriculaEmbarcacion"));
-            // Manejo seguro de fechas que podrían ser nulas
             alquiler.setFechaInicio(rs.getDate("fechaInicio") != null ? rs.getDate("fechaInicio").toLocalDate() : null);
             alquiler.setFechaFin(rs.getDate("fechaFin") != null ? rs.getDate("fechaFin").toLocalDate() : null);
             alquiler.setPrecio(rs.getDouble("precio"));
@@ -39,44 +37,74 @@ public class AlquilerRepository extends AbstractRepository {
         }
     }
 
+    // --- MÉTODOS DE LECTURA ---
+
     public List<Alquiler> obtenerAlquileres() {
         try {
-            String query = sqlQueries.getProperty("listar-alquileres");
-            if (query == null) {
-                System.err.println("❌ Query 'listar-alquileres' no encontrada en sql.properties");
-                return List.of();
-            }
-            return jdbcTemplate.query(query, new AlquilerRowMapper());
-        } catch (DataAccessException exception) {
-            System.err.println("⚠️ Error al obtener alquileres: " + exception.getMessage());
-            throw new RuntimeException("Error al acceder a los datos de alquileres", exception);
-        }
+            return jdbcTemplate.query(sqlQueries.getProperty("listar-alquileres"), new AlquilerRowMapper());
+        } catch (DataAccessException e) { return List.of(); }
     }
+
+    public Alquiler obtenerAlquilerPorId(int id) {
+        try {
+            return jdbcTemplate.queryForObject(
+                sqlQueries.getProperty("listar-alquileres-por-id"), 
+                new AlquilerRowMapper(), 
+                id
+            );
+        } catch (DataAccessException e) { return null; }
+    }
+
+    public List<Alquiler> obtenerAlquileresPorFechaFin(String fechaFin) {
+        try {
+            return jdbcTemplate.query(
+                sqlQueries.getProperty("listar-alquileres-por-fecha-fin"), 
+                new AlquilerRowMapper(), 
+                java.sql.Date.valueOf(fechaFin)
+            );
+        } catch (DataAccessException e) { return List.of(); }
+    }
+
+    // --- MÉTODOS DE ESCRITURA ---
 
     public boolean addAlquiler(Alquiler alquiler) {
         try {
-            String query = sqlQueries.getProperty("insert-alquiler");
-            if (query == null) {
-                System.err.println("❌ Query 'insert-alquiler' no encontrada en sql.properties");
-                return false;
-            }
-            
-            int result = jdbcTemplate.update(
-                query,
+            return jdbcTemplate.update(
+                sqlQueries.getProperty("insert-alquiler"),
                 alquiler.getDniSocio(),
                 alquiler.getMatriculaEmbarcacion(),
-                // Convertir LocalDate a java.sql.Date de forma segura
-                alquiler.getFechaInicio() != null ? Date.valueOf(alquiler.getFechaInicio()) : null,
-                alquiler.getFechaFin() != null ? Date.valueOf(alquiler.getFechaFin()) : null,
+                Date.valueOf(alquiler.getFechaInicio()),
+                Date.valueOf(alquiler.getFechaFin()),
                 alquiler.getPrecio()
-            );
+            ) > 0;
+        } catch (DataAccessException e) { return false; }
+    }
 
-            return result > 0;
+    public boolean deleteAlquiler(int id) {
+        try {
+            return jdbcTemplate.update(sqlQueries.getProperty("delete-alquiler"), id) > 0;
+        } catch (DataAccessException e) { return false; }
+    }
 
-        } catch (DataAccessException exception) {
-            System.err.println("⚠️ Error al insertar alquiler: " + exception.getMessage());
-            // Devolver false en lugar de lanzar una excepción es más limpio para un método booleano.
-            return false;
-        }
+    // --- MÉTODOS AUXILIARES (Buscar Barcos Disponibles) ---
+
+    public List<Embarcacion> buscarDisponibles(String inicio, String fin) {
+        try {
+            String query = sqlQueries.getProperty("buscar-embarcaciones-disponibles-por-fechas");
+            return jdbcTemplate.query(query, new RowMapper<Embarcacion>() {
+                @Override
+                public Embarcacion mapRow(ResultSet rs, int rowNum) throws SQLException {
+                    Embarcacion e = new Embarcacion();
+                    e.setMatricula(rs.getString("matricula"));
+                    e.setNombre(rs.getString("nombre"));
+                    // OJO: Asegúrate de que TipoBarco.valueOf funciona (o usa rs.getString si da error)
+                    e.setTipo(TipoBarco.valueOf(rs.getString("tipo"))); 
+                    e.setDimensiones(rs.getInt("dimensiones"));
+                    e.setNum_plazas(rs.getInt("num_plazas"));
+                    e.setPatron(rs.getString("patron"));
+                    return e;
+                }
+            }, Date.valueOf(fin), Date.valueOf(inicio)); // SQL: fin > ? AND inicio < ?
+        } catch (DataAccessException e) { return List.of(); }
     }
 }

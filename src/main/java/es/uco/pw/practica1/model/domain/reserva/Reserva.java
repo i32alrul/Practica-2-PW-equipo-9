@@ -30,7 +30,10 @@ public class Reserva {
     public void setFechaReserva(LocalDate fechaReserva) { this.fechaReserva = fechaReserva; }
 
     public int getPlazas() { return plazas; }
-    public void setPlazas(int plazas) { this.plazas = plazas; }
+    public void setPlazas(int plazas) { 
+        this.plazas = plazas; 
+        calcularPrecio(); // Recalcular automáticamente si cambian las plazas
+    }
 
     public String getProposito() { return proposito; }
     public void setProposito(String proposito) { this.proposito = proposito; }
@@ -43,4 +46,16 @@ public class Reserva {
 
     public double getPrecio() { return precio; }
     public void setPrecio(double precio) { this.precio = precio; }
+
+    // --- MÉTODO QUE FALTABA ---
+    public void calcularPrecio() {
+        // Regla de negocio: 40€ por persona para reservas de un día (actividades)
+        this.precio = this.plazas * 40.0;
+    }
+    
+    @Override
+    public String toString() {
+        return "Reserva [id=" + id + ", fecha=" + fechaReserva + ", plazas=" + plazas 
+             + ", barco=" + matriculaEmbarcacion + ", precio=" + precio + "]";
+    }
 }

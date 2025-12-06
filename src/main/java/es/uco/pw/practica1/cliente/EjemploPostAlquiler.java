@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.cliente;
+/*package es.uco.pw.practica1.cliente;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -77,4 +77,4 @@ public class EjemploPostAlquiler {
             }
         }
     }
-}
+}*/

@@ -148,4 +148,3 @@ public class InsertarSociosController {
         return mayor18 && noAntes1940;
     }
 }
-}
