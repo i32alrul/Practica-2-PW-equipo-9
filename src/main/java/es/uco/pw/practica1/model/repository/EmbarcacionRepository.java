@@ -46,12 +46,12 @@ public class EmbarcacionRepository extends AbstractRepository {
             if (query != null) {
                 return jdbcTemplate.query(query, new EmbarcacionRowMapper());
             } else {
-                System.err.println("Query 'listar-embarcaciones' not found in sql.properties");
-                return null;
+                System.err.println("❌ Query 'listar-embarcaciones' no encontrada en sql.properties");
+                return List.of(); // Devolver lista vacía para evitar NullPointerException
             }
         } catch (DataAccessException exception) {
-            System.err.println("Unable to retrieve embarcaciones: " + exception.getMessage());
-            throw new RuntimeException("Error accessing embarcacion data", exception);
+            System.err.println("⚠️ Error al recuperar embarcaciones: " + exception.getMessage());
+            throw new RuntimeException("Error al acceder a los datos de la embarcación", exception);
         }
     }
 
@@ -70,17 +70,17 @@ public class EmbarcacionRepository extends AbstractRepository {
                         embarcacion.getNombre(),
                         embarcacion.getTipo().name(),
                         embarcacion.getDimensiones(),
-                        embarcacion.getNumPlazas(),
+                        embarcacion.getNum_plazas(),
                         embarcacion.getPatron()
                 );
                 return result > 0;
             } else {
-                System.err.println("Query 'insert-embarcacion' not found in sql.properties");
+                System.err.println("❌ Query 'insert-embarcacion' no encontrada en sql.properties");
                 return false;
             }
         } catch (DataAccessException exception) {
-            System.err.println("Unable to insert embarcacion: " + exception.getMessage());
-            throw new RuntimeException("Error inserting embarcacion", exception);
+            System.err.println("⚠️ Error al insertar embarcación: " + exception.getMessage());
+            throw new RuntimeException("Error al insertar la embarcación", exception);
         }
     }
 
@@ -97,8 +97,8 @@ public class EmbarcacionRepository extends AbstractRepository {
             }
             return jdbcTemplate.query(query, new EmbarcacionRowMapper());
         } catch (DataAccessException exception) {
-            System.err.println("Unable to search available embarcaciones: " + exception.getMessage());
-            throw new RuntimeException("Error searching available embarcaciones", exception);
+            System.err.println("⚠️ Error al buscar embarcaciones disponibles: " + exception.getMessage());
+            throw new RuntimeException("Error al buscar embarcaciones disponibles", exception);
         }
     }
 
@@ -116,8 +116,8 @@ public class EmbarcacionRepository extends AbstractRepository {
             }
             return jdbcTemplate.query(query, new EmbarcacionRowMapper(), tipo);
         } catch (DataAccessException exception) {
-            System.err.println("Unable to search embarcaciones by type: " + exception.getMessage());
-            throw new RuntimeException("Error searching embarcaciones by type", exception);
+            System.err.println("⚠️ Error al buscar embarcaciones por tipo: " + exception.getMessage());
+            throw new RuntimeException("Error al buscar embarcaciones por tipo", exception);
         }
     }
 
@@ -137,8 +137,8 @@ public class EmbarcacionRepository extends AbstractRepository {
             int result = jdbcTemplate.update(query, patronDni, matricula);
             return result > 0;
         } catch (DataAccessException exception) {
-            System.err.println("Unable to assign patron to embarcacion: " + exception.getMessage());
-            throw new RuntimeException("Error assigning patron to embarcacion", exception);
+            System.err.println("⚠️ Error al asignar patrón a la embarcación: " + exception.getMessage());
+            throw new RuntimeException("Error al asignar patrón a la embarcación", exception);
         }
     }
 
@@ -157,8 +157,8 @@ public class EmbarcacionRepository extends AbstractRepository {
             int result = jdbcTemplate.update(query, matricula);
             return result > 0;
         } catch (DataAccessException exception) {
-            System.err.println("Unable to delete embarcacion: " + exception.getMessage());
-            throw new RuntimeException("Error deleting embarcacion", exception);
+            System.err.println("⚠️ Error al eliminar la embarcación: " + exception.getMessage());
+            throw new RuntimeException("Error al eliminar la embarcación", exception);
         }
     }
 
@@ -177,8 +177,8 @@ public class EmbarcacionRepository extends AbstractRepository {
             Integer count = jdbcTemplate.queryForObject(query, Integer.class, matricula);
             return count != null && count > 0;
         } catch (DataAccessException exception) {
-            System.err.println("Unable to check if embarcacion is rented: " + exception.getMessage());
-            throw new RuntimeException("Error checking rental status", exception);
+            System.err.println("⚠️ Error al verificar si la embarcación está alquilada: " + exception.getMessage());
+            throw new RuntimeException("Error al verificar el estado de alquiler", exception);
         }
     }
 
@@ -192,12 +192,12 @@ public class EmbarcacionRepository extends AbstractRepository {
         try {
             String query = sqlQueries.getProperty("verificar-embarcacion-reservas");
             if (query == null) {
-                query = "SELECT COUNT(*) FROM reserva WHERE embarcacion_matricula = ?";
+                query = "SELECT COUNT(*) FROM reserva WHERE matriculaEmbarcacion = ?";
             }
             Integer count = jdbcTemplate.queryForObject(query, Integer.class, matricula);
             return count != null && count > 0;
         } catch (DataAccessException exception) {
-            System.err.println("Unable to check if embarcacion has reservations: " + exception.getMessage());
+            System.err.println("⚠️ Error al verificar si la embarcación tiene reservas: " + exception.getMessage());
             return false;
         }
     }
@@ -213,7 +213,7 @@ public class EmbarcacionRepository extends AbstractRepository {
             embarcacion.setNombre(rs.getString("nombre"));
             embarcacion.setTipo(TipoBarco.valueOf(rs.getString("tipo")));
             embarcacion.setDimensiones(rs.getInt("dimensiones"));
-            embarcacion.setNumPlazas(rs.getInt("num_plazas"));
+            embarcacion.setNum_plazas(rs.getInt("num_plazas"));
             embarcacion.setPatron(rs.getString("patron"));
             return embarcacion;
         }

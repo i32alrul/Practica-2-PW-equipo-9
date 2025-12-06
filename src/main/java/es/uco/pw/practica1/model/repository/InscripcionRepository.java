@@ -3,12 +3,11 @@ package es.uco.pw.practica1.model.repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
 
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -47,30 +46,34 @@ public class InscripcionRepository extends AbstractRepository {
     }
 
     /**
+     * RowMapper reutilizable para convertir filas de la base de datos en objetos Inscripcion.
+     */
+    private static class InscripcionRowMapper implements RowMapper<Inscripcion> {
+        @Override
+        public Inscripcion mapRow(ResultSet rs, int rowNum) throws SQLException {
+            return new Inscripcion(
+                rs.getInt("id"),
+                rs.getString("dni"),
+                TipoInscripcion.valueOf(rs.getString("tipo")),
+                rs.getDouble("cuota")
+            );
+        }
+    }
+
+    /**
      * Recupera la lista completa de inscripciones almacenadas.
      *
-     * @return Lista de inscripciones o null si la consulta no existe.
+     * @return Lista de inscripciones. Devuelve una lista vacía si no hay resultados o si la consulta falla.
      */
     public List<Inscripcion> obtenerInscripciones() {
         try {
             String query = sqlQueries.getProperty("listar-inscripciones");
 
             if (query != null) {
-                // Mapear cada fila del resultado a un objeto Inscripcion
-                return jdbcTemplate.query(query, new RowMapper<Inscripcion>() {
-                    @Override
-                    public Inscripcion mapRow(ResultSet rs, int rowNum) throws SQLException {
-                        return new Inscripcion(
-                            TipoInscripcion.valueOf(rs.getString("tipo")),
-                            rs.getString("dni"),
-                            rs.getInt("id"),
-                            rs.getDouble("cuota")
-                        );
-                    }
-                });
+                return jdbcTemplate.query(query, new InscripcionRowMapper());
             } else {
                 System.err.println("❌ Query 'listar-inscripciones' no encontrada en sql.properties");
-                return null;
+                return List.of(); // Devolver lista vacía para evitar NullPointerException
             }
 
         } catch (DataAccessException exception) {
@@ -96,7 +99,7 @@ public class InscripcionRepository extends AbstractRepository {
 
                 // Insertar usando PreparedStatement + recuperación de claves generadas
                 int result = jdbcTemplate.update(connection -> {
-                    PreparedStatement ps = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
+                    PreparedStatement ps = connection.prepareStatement(query, new String[]{"id"});
                     ps.setString(1, inscripcion.getDni());
                     ps.setString(2, inscripcion.getTipo().name());
                     ps.setDouble(3, inscripcion.getCuota());
@@ -127,11 +130,6 @@ public class InscripcionRepository extends AbstractRepository {
 
     /**
      * Obtiene una inscripción por su ID.
-     *
-     * Además:
-     *  - Carga los familiares asociados desde socioRepository
-     *  - Recalcula la cuota en función del número de familiares
-     *
      * @param id ID de la inscripción.
      * @return Objeto Inscripcion o null si no existe.
      */
@@ -140,36 +138,18 @@ public class InscripcionRepository extends AbstractRepository {
             String query = sqlQueries.getProperty("listar-inscripcion-by-id");
 
             if (query != null) {
-                // Mapear inscripción base
-                Inscripcion inscripcion = jdbcTemplate.queryForObject(
-                    query,
-                    new Object[]{id},
-                    (rs, rowNum) -> {
-                        Inscripcion i = new Inscripcion();
-                        i.setId(rs.getInt("id"));
-                        i.setDni(rs.getString("dni"));
-                        i.setTipo(TipoInscripcion.valueOf(rs.getString("tipo")));
-                        i.setCuota(rs.getDouble("cuota"));
-                        return i;
-                    }
-                );
-
-                // Cargar familiares asociados a la inscripción
-                inscripcion.setFamiliares(socioRepository.getSociosByInscripcionId(id));
-
-                // Recalcular cuota según el tipo de inscripción y familiares
-                inscripcion.recalcularCuota();
-
-                return inscripcion;
-
+                return jdbcTemplate.queryForObject(query, new InscripcionRowMapper(), id);
             } else {
                 System.err.println("❌ Query 'listar-inscripcion-by-id' no encontrada en sql.properties");
                 return null;
             }
 
+        } catch (EmptyResultDataAccessException e) {
+            // Es normal que una inscripción no se encuentre, devolvemos null.
+            return null;
         } catch (DataAccessException exception) {
             System.err.println("⚠️ Error al recuperar inscripción: " + exception.getMessage());
-            throw new RuntimeException("Error al recuperar inscripción", exception);
+            return null; // Devolvemos null en caso de otros errores de acceso a datos.
         }
     }
 

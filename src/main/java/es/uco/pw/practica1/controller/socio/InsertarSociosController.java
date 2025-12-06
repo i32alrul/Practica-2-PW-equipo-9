@@ -67,61 +67,62 @@ public class InsertarSociosController {
      *         que contiene un mensaje indicando si la inserción fue exitosa o no
      */
     @PostMapping("/insertarSocio")
-public ModelAndView addSocio(@ModelAttribute("socio") Socio socio) {
-    ModelAndView model = new ModelAndView("resultadoInsertarSocioView");
+    public ModelAndView addSocio(@ModelAttribute("socio") Socio socio) {
+        ModelAndView model = new ModelAndView("resultadoInsertarSocioView");
 
-    // Validar que el DNI no esté vacío y sea válido
-    if (socio.getDni() == null || socio.getDni().isEmpty() || !esDniValido(socio.getDni())) {
-        model.addObject("error", "❌ Error: El DNI no es válido.");
+        // Validar que el DNI no esté vacío y sea válido
+        if (socio.getDni() == null || socio.getDni().isEmpty() || !esDniValido(socio.getDni())) {
+            model.addObject("error", "❌ Error: El DNI no es válido.");
+            return model;
+        }
+
+        // Validar que el socio tenga edad válida
+        if (!esEdadValida(socio.getFechaNacimiento())) {
+            model.addObject("error", "❌ Error: El socio debe ser mayor de 18 años y no haber nacido antes de 1940.");
+            return model;
+        }
+
+        // Comprobar si ya existe el socio en la base de datos
+        Socio socioExistente = socioRepository.obtenerSocioPorDni(socio.getDni());
+        if (socioExistente != null) {
+            model.addObject("error", "❌ El socio con DNI " + socio.getDni() + " ya existe.");
+            return model;
+        }
+
+        // Crear inscripción individual
+        Inscripcion inscripcion = new Inscripcion();
+        inscripcion.setDni(socio.getDni());
+        inscripcion.setTipo(TipoInscripcion.INDIVIDUAL);
+        inscripcion.setCuota(300.0);
+
+        boolean inscripcionCreada = inscripcionRepository.addInscripcion(inscripcion);
+        if (!inscripcionCreada || inscripcion.getId() == 0) {
+            model.addObject("error", "❌ No se pudo crear correctamente la inscripción del socio.");
+            return model;
+        }
+
+        // Asignar inscripción al socio
+        socio.setIdInscripcion(inscripcion.getId());
+        socio.setFechaInscripcion(LocalDate.now());
+
+        boolean socioInsertado = socioRepository.addSocio(socio);
+
+        if (socioInsertado) {
+            model.addObject("mensaje", "✅ Socio e inscripción creados correctamente (ID Inscripción: " + socio.getIdInscripcion() + ").");
+            model.addObject("socio", socio);
+        } else {
+            model.addObject("error", "⚠️ No se pudo insertar el socio, aunque se creó la inscripción.");
+        }
+
         return model;
     }
-
-    // Validar que el socio tenga edad válida
-    if (!esEdadValida(socio.getFechaNacimiento())) {
-        model.addObject("error", "❌ Error: El socio debe ser mayor de 18 años y no haber nacido antes de 1940.");
-        return model;
-    }
-
-    // Comprobar si ya existe el socio en la base de datos
-    Socio socioExistente = socioRepository.obtenerSocioPorDni(socio.getDni());
-    if (socioExistente != null) {
-        model.addObject("error", "❌ El socio con DNI " + socio.getDni() + " ya existe.");
-        return model;
-    }
-
-    // Crear inscripción individual
-    Inscripcion inscripcion = new Inscripcion();
-    inscripcion.setDni(socio.getDni());
-    inscripcion.setTipo(TipoInscripcion.INDIVIDUAL);
-    inscripcion.setCuota(300.0);
-
-    boolean inscripcionCreada = inscripcionRepository.addInscripcion(inscripcion);
-    if (!inscripcionCreada || inscripcion.getId() == 0) {
-        model.addObject("error", "❌ No se pudo crear correctamente la inscripción del socio.");
-        return model;
-    }
-
-    // Asignar inscripción al socio
-    socio.setIdInscripcion(inscripcion.getId());
-    socio.setFechaInscripcion(LocalDate.now());
-
-    boolean socioInsertado = socioRepository.addSocio(socio);
-
-    if (socioInsertado) {
-        model.addObject("mensaje", "✅ Socio e inscripción creados correctamente (ID Inscripción: " + socio.getIdInscripcion() + ").");
-        model.addObject("socio", socio);
-    } else {
-        model.addObject("error", "⚠️ No se pudo insertar el socio, aunque se creó la inscripción.");
-    }
-
-    return model;
-}
 
 
     /**
      * Comprueba si el DNI es válido.
      */
-    private boolean esDniValido(String dni) {
+    private boolean esDniValido(String dni)
+    {
         if (!dni.matches("\\d{8}[A-Z]")) {
             return false;
         }
@@ -135,7 +136,8 @@ public ModelAndView addSocio(@ModelAttribute("socio") Socio socio) {
      * Comprueba si la fecha de nacimiento corresponde a una persona mayor de 18 años
      * y que no haya nacido antes de 1940.
      */
-    private boolean esEdadValida(LocalDate fechaNacimiento) {
+    private boolean esEdadValida(LocalDate fechaNacimiento)
+    {
         if (fechaNacimiento == null) {
             return false;
         }
@@ -145,4 +147,5 @@ public ModelAndView addSocio(@ModelAttribute("socio") Socio socio) {
         boolean noAntes1940 = fechaNacimiento.getYear() >= 1940;
         return mayor18 && noAntes1940;
     }
+}
 }

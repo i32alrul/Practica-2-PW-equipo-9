@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -31,35 +32,39 @@ public class PatronRepository extends AbstractRepository {
     }
 
     /**
+     * RowMapper reutilizable para convertir filas de la base de datos en objetos Patron.
+     */
+    private static class PatronRowMapper implements RowMapper<Patron> {
+        @Override
+        public Patron mapRow(ResultSet rs, int rowNum) throws SQLException {
+            return new Patron(
+                rs.getString("dni"),
+                rs.getString("nombre"),
+                rs.getString("apellidos"),
+                rs.getDate("fechaNacimiento") != null ? rs.getDate("fechaNacimiento").toLocalDate() : null,
+                rs.getDate("expiracionTituloPatron") != null ? rs.getDate("expiracionTituloPatron").toLocalDate() : null
+            );
+        }
+    }
+
+    /**
      * Obtiene la lista completa de todos los patrones registrados.
      *
-     * @return Lista de objetos Patron, o null si ocurre un error.
+     * @return Lista de objetos Patron. Devuelve una lista vacía si no hay resultados.
      * @throws RuntimeException Si hay un error de acceso a datos.
      */
     public List<Patron> obtenerPatrones() {
         try {
             String query = sqlQueries.getProperty("listar-patrones");
             if (query != null) {
-                return jdbcTemplate.query(query, new RowMapper<Patron>() {
-                    @Override
-                    public Patron mapRow(ResultSet rs, int rowNum) throws SQLException {
-                        // El constructor de Patron espera (nombre, apellidos, dni, fechanacimiento, expiracionTituloPatron)
-                        return new Patron(
-                            rs.getString("nombre"),
-                            rs.getString("apellidos"),
-                            rs.getString("dni"),
-                            rs.getDate("fechanacimiento") != null ? rs.getDate("fechanacimiento").toLocalDate() : null,
-                            rs.getDate("expiracionTituloPatron") != null ? rs.getDate("expiracionTituloPatron").toLocalDate() : null
-                        );
-                    }
-                });
+                return jdbcTemplate.query(query, new PatronRowMapper());
             } else {
-                System.err.println("Query 'listar-patrones' not found in sql.properties");
-                return null;
+                System.err.println("❌ Query 'listar-patrones' no encontrada en sql.properties");
+                return List.of();
             }
         } catch (DataAccessException exception) {
-            System.err.println("❌ Unable to retrieve patrones: " + exception.getMessage());
-            throw new RuntimeException("Error accessing patron data", exception);
+            System.err.println("⚠️ Error al recuperar patrones: " + exception.getMessage());
+            throw new RuntimeException("Error al acceder a los datos de patrones", exception);
         }
     }
 
@@ -73,34 +78,22 @@ public class PatronRepository extends AbstractRepository {
     public boolean addPatron(Patron patron) {
         try {
             String query = sqlQueries.getProperty("insert-patron");
-            System.out.println(query);
             if (query != null) {
                 int result = jdbcTemplate.update(query,
                     patron.getDni(),
                     patron.getNombre(),
                     patron.getApellidos(),
-                    patron.getFechanacimiento(),
+                    patron.getFechaNacimiento(),
                     patron.getExpiracionTituloPatron()
                 );
-
-                System.out.println("✅ Insertando patrón: " + patron.getDni());
-                System.out.println("Query: " + query);
-                System.out.println("Parámetros: " +
-                    patron.getDni() + ", " +
-                    patron.getNombre() + ", " +
-                    patron.getApellidos() + ", " +
-                    patron.getFechanacimiento() + ", " +
-                    patron.getExpiracionTituloPatron()
-                );
-
                 return result > 0;
             } else {
-                System.err.println("Query 'insert-patron' not found in sql.properties");
+                System.err.println("❌ Query 'insert-patron' no encontrada en sql.properties");
                 return false;
             }
         } catch (DataAccessException exception) {
-            System.err.println("❌ Unable to insert patrón: " + exception.getMessage());
-            throw new RuntimeException("Error inserting patron", exception);
+            System.err.println("⚠️ Error al insertar patrón: " + exception.getMessage());
+            throw new RuntimeException("Error al insertar el patrón", exception);
         }
     }
 
@@ -116,21 +109,20 @@ public class PatronRepository extends AbstractRepository {
             String query = sqlQueries.getProperty("update-patron");
             if (query != null) {
                 int result = jdbcTemplate.update(query,
-                patron.getDni().strip(),
-                patron.getNombre().strip(),
-                patron.getApellidos().strip(),
-                patron.getFechanacimiento(),
-                patron.getExpiracionTituloPatron()
-            );
-
+                    patron.getNombre(),
+                    patron.getApellidos(),
+                    patron.getFechaNacimiento(),
+                    patron.getExpiracionTituloPatron(),
+                    patron.getDni() // DNI para la cláusula WHERE
+                );
                 return result > 0;
             } else {
-                System.err.println("Query 'update-patron' not found in sql.properties");
+                System.err.println("❌ Query 'update-patron' no encontrada en sql.properties");
                 return false;
             }
         } catch (DataAccessException exception) {
-            System.err.println("❌ Unable to update patrón: " + exception.getMessage());
-            throw new RuntimeException("Error updating patron", exception);
+            System.err.println("⚠️ Error al actualizar patrón: " + exception.getMessage());
+            throw new RuntimeException("Error al actualizar el patrón", exception);
         }
     }
 
@@ -148,12 +140,12 @@ public class PatronRepository extends AbstractRepository {
                 int result = jdbcTemplate.update(query, dni);
                 return result > 0;
             } else {
-                System.err.println("Query 'delete-patron' not found in sql.properties");
+                System.err.println("❌ Query 'delete-patron' no encontrada en sql.properties");
                 return false;
             }
         } catch (DataAccessException exception) {
-            System.err.println("❌ Unable to delete patrón: " + exception.getMessage());
-            throw new RuntimeException("Error deleting patron", exception);
+            System.err.println("⚠️ Error al eliminar patrón: " + exception.getMessage());
+            throw new RuntimeException("Error al eliminar el patrón", exception);
         }
     }
 
@@ -167,24 +159,16 @@ public class PatronRepository extends AbstractRepository {
     public Patron obtenerPatronPorDni(String dni) {
         try {
             String query = sqlQueries.getProperty("obtener-patron-por-dni");
-
-            return jdbcTemplate.queryForObject(query, new RowMapper<Patron>() {
-                @Override
-                    public Patron mapRow(ResultSet rs, int rowNum) throws SQLException {
-                    return new Patron(
-                        rs.getString("nombre"),
-                        rs.getString("apellidos"),
-                        rs.getString("dni"),
-                        rs.getDate("fechanacimiento") != null ? rs.getDate("fechanacimiento").toLocalDate() : null,
-                        rs.getDate("expiracionTituloPatron") != null ? rs.getDate("expiracionTituloPatron").toLocalDate() : null
-                    );
-                }
-            }, dni);
-        } catch (org.springframework.dao.EmptyResultDataAccessException e) {
+            if (query == null) {
+                System.err.println("❌ Query 'obtener-patron-por-dni' no encontrada en sql.properties");
+                return null;
+            }
+            return jdbcTemplate.queryForObject(query, new PatronRowMapper(), dni);
+        } catch (EmptyResultDataAccessException e) {
             return null;
         } catch (DataAccessException exception) {
-            System.err.println("❌ Unable to retrieve patrón by DNI: " + exception.getMessage());
-            throw new RuntimeException("Error accessing patron data", exception);
+            System.err.println("⚠️ Error al recuperar patrón por DNI: " + exception.getMessage());
+            throw new RuntimeException("Error al acceder a los datos del patrón", exception);
         }
     }
         public boolean existePatron(String dni) {
@@ -192,7 +176,7 @@ public class PatronRepository extends AbstractRepository {
             String query = sqlQueries.getProperty("buscar-patron");
             Integer count = jdbcTemplate.queryForObject(query, Integer.class, dni);
             return count != null && count > 0;
-        } catch (DataAccessException e) {
+        } catch (DataAccessException e) { // Incluye EmptyResultDataAccessException
             System.err.println("Error comprobando patrón: " + e.getMessage());
             return false;
         }

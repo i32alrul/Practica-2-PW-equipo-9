@@ -81,8 +81,8 @@ public class InsertarAlquilerController {
                 return mv;
             }
 
-            // ➤ Asignar automáticamente el titular
-            alquiler.setTitular(socio.getNombre() + " " + socio.getApellidos());
+            // Guardamos el nombre del titular para el mensaje de éxito
+            String nombreTitular = socio.getNombre() + " " + socio.getApellidos();
 
             // === VALIDACIÓN DE EMBARCACIÓN ===
             boolean embarcacionExiste = embarcacionRepository.obtenerEmbarcaciones().stream()
@@ -119,7 +119,7 @@ public class InsertarAlquilerController {
             boolean exito = alquilerRepository.addAlquiler(alquiler);
 
             mv.addObject("mensaje",
-                exito ? "✅ Alquiler registrado correctamente. Titular: " + alquiler.getTitular()
+                exito ? "✅ Alquiler registrado correctamente. Titular: " + nombreTitular
                       : "⚠️ No se pudo insertar el alquiler");
 
         } catch (Exception e) {
