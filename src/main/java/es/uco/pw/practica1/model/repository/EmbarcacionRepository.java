@@ -2,6 +2,7 @@ package es.uco.pw.practica1.model.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -150,12 +151,22 @@ public class EmbarcacionRepository extends AbstractRepository {
         }
     }
 
-    /** Buscar por fecha (revisar lógica según modelo ER de profesora) */
+    /** Buscar por fecha (usa java.sql.Date en los parámetros) */
     public List<Embarcacion> buscarEmbarcacionesDisponibles(LocalDate inicio, LocalDate fin) {
         try {
             String query = sqlQueries.getProperty("buscar-embarcaciones-disponibles-por-fecha");
+            if (query == null) {
+                System.err.println("❌ Query 'buscar-embarcaciones-disponibles-por-fecha' no encontrada.");
+                return List.of();
+            }
 
-            return jdbcTemplate.query(query, new EmbarcacionRowMapper(), inicio, fin);
+            // 🔑 IMPORTANTE: convertir LocalDate -> java.sql.Date
+            return jdbcTemplate.query(
+                    query,
+                    new EmbarcacionRowMapper(),
+                    Date.valueOf(inicio),
+                    Date.valueOf(fin)
+            );
 
         } catch (DataAccessException e) {
             System.err.println("⚠ Error buscando embarcaciones por fecha: " + e.getMessage());
@@ -163,7 +174,7 @@ public class EmbarcacionRepository extends AbstractRepository {
         }
     }
 
-    /** RowMapper corregido ✔ */
+    /** RowMapper */
     private static class EmbarcacionRowMapper implements RowMapper<Embarcacion> {
         @Override
         public Embarcacion mapRow(ResultSet rs, int rowNum) throws SQLException {
@@ -172,7 +183,7 @@ public class EmbarcacionRepository extends AbstractRepository {
             embarcacion.setNombre(rs.getString("nombre"));
             embarcacion.setTipo(TipoBarco.valueOf(rs.getString("tipo").toUpperCase().trim()));
             embarcacion.setDimensiones(rs.getInt("dimensiones"));
-            embarcacion.setNumPlazas(rs.getInt("num_plazas")); // <--- CORREGIDO
+            embarcacion.setNumPlazas(rs.getInt("num_plazas"));
             embarcacion.setPatron(rs.getString("patron"));
             return embarcacion;
         }

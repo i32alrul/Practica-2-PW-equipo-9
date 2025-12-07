@@ -55,6 +55,8 @@ public class InsertarEmbarcacionController {
         ModelAndView modelAndView = new ModelAndView("insertarEmbarcacionView");
         modelAndView.addObject("embarcacion", new Embarcacion());
         modelAndView.addObject("tiposBarco", TipoBarco.values());
+        modelAndView.addObject("patrones", patronRepository.obtenerPatrones());
+
         return modelAndView;
     }
 
@@ -70,68 +72,61 @@ public class InsertarEmbarcacionController {
      *         el mensaje de resultado de la operación.
      */
     @PostMapping("/insertarEmbarcacion")
-    public ModelAndView insertarEmbarcacion(@ModelAttribute("embarcacion") Embarcacion embarcacion) {
+public ModelAndView insertarEmbarcacion(@ModelAttribute("embarcacion") Embarcacion embarcacion) {
 
-        ModelAndView modelAndView = new ModelAndView("resultadoInsertarEmbarcacionView");
+    ModelAndView modelAndView = new ModelAndView("insertarEmbarcacionView");
 
-        // Normalizar los campos de texto (mayúsculas y sin espacios)
-        if (embarcacion.getMatricula() != null)
-            embarcacion.setMatricula(embarcacion.getMatricula().trim().toUpperCase());
-        if (embarcacion.getNombre() != null)
-            embarcacion.setNombre(embarcacion.getNombre().trim().toUpperCase());
-        if (embarcacion.getPatron() != null)
-            embarcacion.setPatron(embarcacion.getPatron().trim().toUpperCase());
+    // Normalizar los campos
+    if (embarcacion.getMatricula() != null)
+        embarcacion.setMatricula(embarcacion.getMatricula().trim().toUpperCase());
+    if (embarcacion.getNombre() != null)
+        embarcacion.setNombre(embarcacion.getNombre().trim().toUpperCase());
+    if (embarcacion.getPatron() != null)
+        embarcacion.setPatron(embarcacion.getPatron().trim().toUpperCase());
 
-        // Validar formato de matrícula
-        String matricula = embarcacion.getMatricula();
-        if (matricula == null || !MATRICULA_PATTERN.matcher(matricula).matches()) {
-            ModelAndView errorView = new ModelAndView("insertarEmbarcacionView");
-            errorView.addObject("mensaje", "❌ Matrícula inválida. Debe tener 4 números seguidos de 3 letras (ej: 1234ABC).");
-            errorView.addObject("embarcacion", embarcacion);
-            errorView.addObject("tiposBarco", TipoBarco.values());
-            return errorView;
-        }
+    modelAndView.addObject("tiposBarco", TipoBarco.values());
+    modelAndView.addObject("patrones", patronRepository.obtenerPatrones()); // 👈 AÑADIDO
 
-        // Verificar si la matrícula ya existe
-        try {
-            if (embarcacionRepository.obtenerEmbarcaciones().stream()
-                    .anyMatch(e -> e.getMatricula().equalsIgnoreCase(matricula))) {
-                ModelAndView errorView = new ModelAndView("insertarEmbarcacionView");
-                errorView.addObject("mensaje", "⚠️ Ya existe una embarcación con matrícula " + matricula + ".");
-                errorView.addObject("embarcacion", embarcacion);
-                errorView.addObject("tiposBarco", TipoBarco.values());
-                return errorView;
-            }
-        } catch (Exception ignored) {
-            // Ignorar errores de consulta para no interrumpir el flujo
-        }
+    // Validar matrícula
+    if (embarcacion.getMatricula() == null || 
+        !MATRICULA_PATTERN.matcher(embarcacion.getMatricula()).matches()) {
 
-        // Validar existencia del patrón
-        if (embarcacion.getPatron() != null && !embarcacion.getPatron().isEmpty()) {
-            Patron patron = patronRepository.obtenerPatronPorDni(embarcacion.getPatron());
-            if (patron == null) {
-                ModelAndView errorView = new ModelAndView("insertarEmbarcacionView");
-                errorView.addObject("mensaje", "❌ El patrón con DNI " + embarcacion.getPatron() + " no existe o no está registrado.");
-                errorView.addObject("embarcacion", embarcacion);
-                errorView.addObject("tiposBarco", TipoBarco.values());
-                return errorView;
-            }
-        }
-
-        // Intentar insertar la embarcación en la base de datos
-        try {
-            boolean success = embarcacionRepository.addEmbarcacion(embarcacion);
-            if (success) {
-                modelAndView.addObject("mensaje", "✅ Embarcación registrada correctamente.");
-                modelAndView.addObject("embarcacion", embarcacion);
-            } else {
-                modelAndView.addObject("mensaje", "⚠️ No se pudo registrar la embarcación.");
-            }
-        } catch (Exception e) {
-            modelAndView.addObject("mensaje", "❌ Error al registrar embarcación: " + e.getMessage());
-            modelAndView.addObject("embarcacion", embarcacion);
-        }
-
+        modelAndView.addObject("mensaje", "❌ Matrícula inválida. Formato: 1234ABC");
+        modelAndView.addObject("embarcacion", embarcacion);
         return modelAndView;
     }
+
+    // Evitar matrículas repetidas
+    if (embarcacionRepository.obtenerEmbarcaciones().stream()
+            .anyMatch(e -> e.getMatricula().equalsIgnoreCase(embarcacion.getMatricula()))) {
+
+        modelAndView.addObject("mensaje", "⚠️ Ya existe esa matrícula.");
+        modelAndView.addObject("embarcacion", embarcacion);
+        return modelAndView;
+    }
+
+    // Validar el patrón asignado
+    if (embarcacion.getPatron() != null && !embarcacion.getPatron().isEmpty()) {
+        Patron patron = patronRepository.obtenerPatronPorDni(embarcacion.getPatron());
+        if (patron == null) {
+            modelAndView.addObject("mensaje", "❌ El patrón no existe.");
+            modelAndView.addObject("embarcacion", embarcacion);
+            return modelAndView;
+        }
+    }
+
+    // Guardar embarcación
+    boolean success = embarcacionRepository.addEmbarcacion(embarcacion);
+
+    if (success) {
+        modelAndView.addObject("mensaje", "✔ Embarcación guardada correctamente");
+        modelAndView.addObject("embarcacion", new Embarcacion());
+    } else {
+        modelAndView.addObject("mensaje", "⚠ No se pudo registrar la embarcación");
+        modelAndView.addObject("embarcacion", embarcacion);
+    }
+
+    return modelAndView;
+}
+
 }

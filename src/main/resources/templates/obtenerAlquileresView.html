@@ -5,6 +5,7 @@
     <title>Listado de Alquileres</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
+
 <body>
 
 <header>
@@ -39,7 +40,7 @@
         </div>
 
         <!-- Tabla de alquileres -->
-        <table border="1" style="border-collapse: collapse; width: 90%; margin-top: 20px;">
+        <table border="1" style="border-collapse: collapse; width: 95%; margin-top: 20px;">
             <thead style="background-color: #f0f0f0;">
                 <tr>
                     <th>ID</th>
@@ -48,6 +49,7 @@
                     <th>Fecha Inicio</th>
                     <th>Fecha Fin</th>
                     <th>Precio (€)</th>
+                    <th>Pasajeros</th>
                 </tr>
             </thead>
 
@@ -59,11 +61,24 @@
                     <td th:text="${alquiler.fechaInicio}"></td>
                     <td th:text="${alquiler.fechaFin}"></td>
                     <td th:text="${#numbers.formatDecimal(alquiler.precio, 1, 2)}"></td>
+
+                    <!-- PASAJEROS -->
+                    <td>
+                        <span th:if="${#lists.isEmpty(alquiler.pasajeros)}" style="color: gray;">
+                            No hay pasajeros
+                        </span>
+
+                        <ul th:if="${!#lists.isEmpty(alquiler.pasajeros)}">
+                            <li th:each="p : ${alquiler.pasajeros}"
+                                th:text="${p}">
+                            </li>
+                        </ul>
+                    </td>
                 </tr>
 
-                <!-- Mensaje si la lista está vacía -->
+                <!-- Si la lista está vacía -->
                 <tr th:if="${#lists.isEmpty(alquileres)}">
-                    <td colspan="6" style="text-align: center; color: gray;">
+                    <td colspan="7" style="text-align: center; color: gray;">
                         No hay alquileres registrados.
                     </td>
                 </tr>
@@ -72,8 +87,8 @@
 
         <!-- Botones -->
         <div class="acciones" style="margin-top: 20px;">
-            <a href="/insertarAlquiler">➕ Crear nuevo alquiler</a>
-            <a href="/home">🏠 Volver al inicio</a>
+            <a href="/insertarAlquiler" class="btn-primary">➕ Crear nuevo alquiler</a>
+            <a href="/home" class="btn-secondary">🏠 Volver al inicio</a>
         </div>
     </div>
 </main>

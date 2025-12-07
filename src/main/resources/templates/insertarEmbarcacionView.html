@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Crear Alquiler - Club Náutico</title>
+    <title>Registrar Embarcación - Club Náutico</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 
@@ -30,61 +30,54 @@
 
 <main>
 <div class="container">
-    <h1>🎟️ Crear Nuevo Alquiler</h1>
+    <h1>⚓ Registrar Nueva Embarcación</h1>
 
     <div th:if="${mensaje}">
         <p th:text="${mensaje}" style="color: green; font-weight: bold;"></p>
     </div>
 
-    <form th:action="@{/insertarAlquiler}" method="post" class="form-box">
+    <form th:action="@{/insertarEmbarcacion}" th:object="${embarcacion}" method="post" class="form-box">
 
-        <!-- SOCIO TITULAR -->
-        <label for="dniSocio">Socio Titular:</label>
-        <select id="dniSocio" name="dniSocio" required>
-            <option value="">Seleccione un socio</option>
-            <option th:each="s : ${socios}"
-                    th:value="${s.dni}"
-                    th:text="${s.nombre + ' ' + s.apellidos}">
+        <label>📌 Matrícula:</label>
+        <input type="text" th:field="*{matricula}" required placeholder="Ej: 4567UYT">
+
+        <label>🚤 Nombre:</label>
+        <input type="text" th:field="*{nombre}" required placeholder="Nombre del barco">
+
+        <label>🛥 Tipo:</label>
+        <select th:field="*{tipo}" required>
+            <option value="">Seleccione tipo</option>
+            <option th:each="t : ${tiposBarco}"
+                    th:value="${t}"
+                    th:text="${t}">
             </option>
         </select>
 
-        <!-- FECHAS -->
-        <label for="fechaInicio">Fecha Inicio:</label>
-        <input type="date" id="fechaInicio" name="fechaInicio" required>
+        <label>📏 Dimensiones (m²):</label>
+        <input type="number" min="1" th:field="*{dimensiones}" required>
 
-        <label for="fechaFin">Fecha Fin:</label>
-        <input type="date" id="fechaFin" name="fechaFin" required>
+        <label>👥 Número de plazas:</label>
+        <input type="number" min="1" max="20" th:field="*{numPlazas}" required>
 
-        <!-- EMBARCACIONES DISPONIBLES -->
-        <label>Embarcación disponible:</label>
-        <select id="matriculaEmbarcacion" name="matriculaEmbarcacion" required>
-            <option value="">Seleccione una embarcación</option>
-            <option th:each="e : ${embarcaciones}"
-                    th:value="${e.matricula}"
-                    th:text="${e.nombre + ' | ' + e.tipo + ' | Plazas: ' + e.numPlazas}">
+        <label>🧑‍✈️ Patrón asignado:</label>
+        <select th:field="*{patron}" required>
+            <option value="">Seleccione un patrón</option>
+            <option th:each="p : ${patrones}"
+                    th:value="${p.dni}"
+                    th:text="${p.nombre + ' ' + p.apellidos}">
             </option>
         </select>
 
-        <!-- PASAJEROS -->
-        <label>Pasajeros (opcional):</label>
-        <select name="pasajeros" multiple size="4">
-            <option th:each="s : ${socios}"
-                    th:value="${s.dni}"
-                    th:text="${s.nombre + ' ' + s.apellidos}">
-            </option>
-        </select>
-        <small>Pulsa Ctrl (Windows) o Cmd (Mac) para seleccionar varios</small>
-
-        <button type="submit" class="btn-primary">Guardar Alquiler</button>
+        <button type="submit" class="btn-primary">Guardar Embarcación</button>
     </form>
 
     <div class="acciones">
-        <a href="/verAlquileres" class="btn-secondary">📋 Ver alquileres</a>
+        <a href="/verEmbarcaciones" class="btn-secondary">📋 Ver embarcaciones</a>
         <a href="/home" class="btn-home">🏠 Volver al inicio</a>
     </div>
-
 </div>
 </main>
 
 </body>
 </html>
+

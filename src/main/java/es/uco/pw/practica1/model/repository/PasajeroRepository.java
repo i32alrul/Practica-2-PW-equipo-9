@@ -27,7 +27,7 @@ public class PasajeroRepository extends AbstractRepository {
      */
     public List<String> findDnisByAlquilerId(int idAlquiler) {
         try {
-            String query = sqlQueries.getProperty("find-pasajeros-by-alquiler-id");
+            String query = sqlQueries.getProperty("listar-pasajeros");
             return jdbcTemplate.queryForList(query, String.class, idAlquiler);
         } catch (DataAccessException e) {
             System.err.println("⚠️ Error al buscar pasajeros por ID de alquiler: " + e.getMessage());

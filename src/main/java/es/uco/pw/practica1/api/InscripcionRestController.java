@@ -27,14 +27,14 @@ public class InscripcionRestController {
         this.socioRepo.setSQLQueriesFileName("db/sql.properties");
     }
 
-    // 1️⃣ GET /api/inscripciones
+    //  GET /api/inscripciones
     @GetMapping
     public ResponseEntity<List<Inscripcion>> getAllInscripciones() {
         List<Inscripcion> lista = inscripcionRepo.obtenerInscripciones();
         return new ResponseEntity<>(lista, HttpStatus.OK);
     }
 
-    // 2️⃣ GET /api/inscripciones/individual
+    //  GET /api/inscripciones/individual
     @GetMapping("/individual")
     public ResponseEntity<List<Inscripcion>> getIndividuales() {
         List<Inscripcion> lista = inscripcionRepo.obtenerInscripciones()
@@ -44,7 +44,7 @@ public class InscripcionRestController {
         return new ResponseEntity<>(lista, HttpStatus.OK);
     }
 
-    // 3️⃣ GET /api/inscripciones/familiar
+    //  GET /api/inscripciones/familiar
     @GetMapping("/familiar")
     public ResponseEntity<List<Inscripcion>> getFamiliares() {
         List<Inscripcion> lista = inscripcionRepo.obtenerInscripciones()
@@ -54,7 +54,7 @@ public class InscripcionRestController {
         return new ResponseEntity<>(lista, HttpStatus.OK);
     }
 
-    // 4️⃣ GET /api/inscripciones/titular/{dni}
+    //  GET /api/inscripciones/titular/{dni}
     @GetMapping("/titular/{dni}")
     public ResponseEntity<Inscripcion> getInscripcionByDniTitular(@PathVariable String dni) {
         List<Inscripcion> todas = inscripcionRepo.obtenerInscripciones();
@@ -70,7 +70,7 @@ public class InscripcionRestController {
         return new ResponseEntity<>(encontrada, HttpStatus.OK);
     }
 
-    // 5️⃣ POST /individual/{dniTitular}
+    //  POST /individual/{dniTitular}
     @PostMapping(path="/individual/{dniTitular}")
     public ResponseEntity<?> crearInscripcionIndividual(@PathVariable String dniTitular) {
         Socio titular = socioRepo.obtenerSocioPorDni(dniTitular);
@@ -85,7 +85,7 @@ public class InscripcionRestController {
         return new ResponseEntity<>(nueva, HttpStatus.CREATED);
     }
 
-    // 6️⃣ POST /familiar/{dniTitular}
+    //  POST /familiar/{dniTitular}
     @PostMapping(path="/familiar/{dniTitular}")
     public ResponseEntity<?> crearInscripcionFamiliar(@PathVariable String dniTitular) {
         Socio titular = socioRepo.obtenerSocioPorDni(dniTitular);
@@ -100,7 +100,7 @@ public class InscripcionRestController {
         return new ResponseEntity<>(nueva, HttpStatus.CREATED);
     }
 
-    // 7️⃣ PUT /api/inscripciones/{id}/convertir-familiar
+    //  PUT /api/inscripciones/{id}/convertir-familiar
     @PutMapping("/{id}/convertir-familiar")
     public ResponseEntity<?> convertirInscripcionFamiliar(@PathVariable int id) {
         Inscripcion inscripcion = inscripcionRepo.getInscripcionById(id);
@@ -114,7 +114,7 @@ public class InscripcionRestController {
                   : new ResponseEntity<>("Error actualizando inscripción", HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    // 8️⃣ PATCH /api/inscripciones/{id}/add/{dni}
+    //  PATCH /api/inscripciones/{id}/add/{dni}
     @PatchMapping("/{id}/add/{dni}")
     public ResponseEntity<?> addFamiliar(@PathVariable int id, @PathVariable String dni) {
         Inscripcion insc = inscripcionRepo.getInscripcionById(id);
@@ -129,7 +129,7 @@ public class InscripcionRestController {
         return new ResponseEntity<>(insc, HttpStatus.OK);
     }
 
-    // 9️⃣ PATCH /api/inscripciones/{id}/remove/{dni}
+    //  PATCH /api/inscripciones/{id}/remove/{dni}
     @PatchMapping("/{id}/remove/{dni}")
     public ResponseEntity<?> removeFamiliar(@PathVariable int id, @PathVariable String dni) {
         Inscripcion insc = inscripcionRepo.getInscripcionById(id);
@@ -144,7 +144,7 @@ public class InscripcionRestController {
         return new ResponseEntity<>(insc, HttpStatus.OK);
     }
 
-    // 🔟 DELETE /api/inscripciones/{dniTitular}
+    // DELETE /api/inscripciones/{dniTitular}
     @DeleteMapping("/{dniTitular}")
     public ResponseEntity<?> eliminarInscripcion(@PathVariable String dniTitular) {
         List<Inscripcion> todas = inscripcionRepo.obtenerInscripciones();

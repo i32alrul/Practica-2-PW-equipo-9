@@ -2,6 +2,7 @@ package es.uco.pw.practica1.model.domain.alquiler;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 public class Alquiler {
 
@@ -11,6 +12,7 @@ public class Alquiler {
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
     private double precio;
+    private List<String> pasajeros;
 
     public Alquiler() {}
 
@@ -21,6 +23,7 @@ public class Alquiler {
         this.matriculaEmbarcacion = matriculaEmbarcacion;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
+        
         calcularPrecio();
     }
 
@@ -46,6 +49,13 @@ public class Alquiler {
 
     public double getPrecio() { return precio; }
     public void setPrecio(double precio) { this.precio = precio; }
+    public List<String> getPasajeros() {
+        return pasajeros;
+    }
+
+    public void setPasajeros(List<String> pasajeros) {
+        this.pasajeros = pasajeros;
+    }
 
     public void calcularPrecio() {
         if (fechaInicio != null && fechaFin != null) {
