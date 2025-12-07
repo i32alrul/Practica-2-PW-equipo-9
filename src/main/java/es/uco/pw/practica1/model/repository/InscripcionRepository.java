@@ -51,7 +51,7 @@ public class InscripcionRepository extends AbstractRepository {
 
     public Inscripcion getInscripcionById(int id) {
         try {
-            String query = sqlQueries.getProperty("listar-inscripcion-by-id");
+            String query = sqlQueries.getProperty("get-inscripcion-by-id");
             return jdbcTemplate.queryForObject(query, (rs, n) -> mapInscripcion(rs), id);
         } catch (DataAccessException e) {
             return null;

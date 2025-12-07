@@ -114,3 +114,5 @@ CREATE TABLE IF NOT EXISTS reserva (
     CONSTRAINT fk_reserva_embarcacion FOREIGN KEY (matriculaEmbarcacion)
         REFERENCES embarcacion(matricula)
 );
+
+

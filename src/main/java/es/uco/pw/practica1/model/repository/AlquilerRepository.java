@@ -3,6 +3,7 @@ package es.uco.pw.practica1.model.repository;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 //import java.time.LocalDate;
 import java.util.List;
 
@@ -107,4 +108,24 @@ public class AlquilerRepository extends AbstractRepository {
             }, Date.valueOf(fin), Date.valueOf(inicio)); // SQL: fin > ? AND inicio < ?
         } catch (DataAccessException e) { return List.of(); }
     }
+    public boolean embarcacionOcupadaEnFechas(String matricula, LocalDate inicio, LocalDate fin) {
+    try {
+        Integer count = jdbcTemplate.queryForObject(
+            sqlQueries.getProperty("alquiler-ocupado-fechas"),
+            Integer.class,
+            matricula,
+            Date.valueOf(inicio),
+            Date.valueOf(fin)
+        );
+
+        return count != null && count > 0;
+
+    } catch (DataAccessException e) {
+        return false;
+    }
+}
+public int obtenerUltimoIdInsertado() {
+    return jdbcTemplate.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
+}
+
 }

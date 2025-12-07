@@ -2,9 +2,11 @@ package es.uco.pw.practica1.model.repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.sql.Date;
 import java.util.List;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -59,4 +61,5 @@ public class PatronRepository extends AbstractRepository {
         p.setExpiracionTituloPatron(rs.getDate("expiracionTituloPatron").toLocalDate());
         return p;
     }
+
 }

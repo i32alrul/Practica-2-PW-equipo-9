@@ -11,41 +11,59 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
+import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
+import es.uco.pw.practica1.model.repository.SocioRepository;
 
 @Controller
 public class BuscarDisponiblesPorFechaController {
 
     private final EmbarcacionRepository embarcacionRepository;
+    private final SocioRepository socioRepository;
 
-    public BuscarDisponiblesPorFechaController(EmbarcacionRepository embarcacionRepository) {
+    public BuscarDisponiblesPorFechaController(
+            EmbarcacionRepository embarcacionRepository,
+            SocioRepository socioRepository) {
         this.embarcacionRepository = embarcacionRepository;
+        this.socioRepository = socioRepository;
     }
 
     @GetMapping("/buscarDisponibles")
     public ModelAndView mostrarFormulario() {
-        return new ModelAndView("buscarDisponiblesView");
+        ModelAndView mv = new ModelAndView("buscarDisponiblesView");
+        mv.addObject("socios", socioRepository.obtenerSocios());
+        return mv;
     }
 
     @PostMapping("/buscarDisponibles")
     public ModelAndView procesarBusqueda(
+            @RequestParam("dniSocio") String dniSocio,
             @RequestParam("fechaInicio") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
             @RequestParam("fechaFin") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin) {
 
-        ModelAndView model = new ModelAndView("buscarDisponiblesView");
+        ModelAndView mv = new ModelAndView("buscarDisponiblesView");
+        mv.addObject("socios", socioRepository.obtenerSocios()); // Siempre visible
 
         if (fin.isBefore(inicio)) {
-            model.addObject("mensaje", "⚠ La fecha fin no puede ser anterior a la fecha inicio.");
-            return model;
+            mv.addObject("error", "⚠ La fecha de fin no puede ser anterior a la de inicio.");
+            return mv;
         }
 
-        List<Embarcacion> disponibles = embarcacionRepository.buscarEmbarcacionesDisponibles(inicio, fin);
+        List<Embarcacion> disponibles =
+                embarcacionRepository.buscarEmbarcacionesDisponibles(inicio, fin);
 
-        model.addObject("disponibles", disponibles);
-        model.addObject("mensaje",
-                disponibles.isEmpty() ? "❌ No hay embarcaciones disponibles." : "✔ Embarcaciones encontradas.");
+        // Enviar los valores de la búsqueda al siguiente paso
+        mv.addObject("dniSocio", dniSocio);
+        mv.addObject("fechaInicio", inicio);
+        mv.addObject("fechaFin", fin);
+        mv.addObject("embarcacionesDisponibles", disponibles);
 
-        return model;
+        if (disponibles.isEmpty()) {
+            mv.addObject("error", "❌ No hay embarcaciones disponibles en esas fechas.");
+        } else {
+            mv.addObject("mensaje", "✔ Embarcaciones disponibles encontradas.");
+        }
+
+        return mv;
     }
 }
-
