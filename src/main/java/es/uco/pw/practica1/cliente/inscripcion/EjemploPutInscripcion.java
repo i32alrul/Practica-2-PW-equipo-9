@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.cliente;
+package es.uco.pw.practica1.cliente.inscripcion;
 
 //import es.uco.pw.practica1.model.domain.inscripcion.Inscripcion;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;

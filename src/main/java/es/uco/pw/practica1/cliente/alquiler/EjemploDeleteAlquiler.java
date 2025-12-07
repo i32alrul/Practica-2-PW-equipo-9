@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.cliente;
+package es.uco.pw.practica1.cliente.alquiler;
 
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;

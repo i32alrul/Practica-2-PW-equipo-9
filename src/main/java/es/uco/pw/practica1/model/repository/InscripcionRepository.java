@@ -59,20 +59,20 @@ public class InscripcionRepository extends AbstractRepository {
     }
 
     public boolean updateInscripcion(Inscripcion inscripcion) {
-        try {
-            String query = sqlQueries.getProperty("update-inscripcion");
-            return jdbcTemplate.update(query,
-                    inscripcion.getDni(),
-                    inscripcion.getTipo().name(),
-                    inscripcion.getCuota(),
-                    inscripcion.getId()
-            ) > 0;
+    try {
+        String query = sqlQueries.getProperty("update-inscripcion");
+        return jdbcTemplate.update(query,
+                inscripcion.getTipo().name(),
+                inscripcion.getCuota(),
+                inscripcion.getId()
+        ) > 0;
 
         } catch (DataAccessException e) {
             System.err.println("⚠️ Error al actualizar inscripción: " + e.getMessage());
             return false;
         }
     }
+
 
     public boolean deleteInscripcion(int id) {
         try {

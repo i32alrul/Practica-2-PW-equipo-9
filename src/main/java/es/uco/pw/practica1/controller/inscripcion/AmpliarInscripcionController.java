@@ -76,10 +76,6 @@ public class AmpliarInscripcionController {
             return model;
         }
 
-        if (inscripcion.getTipo() == TipoInscripcion.INDIVIDUAL) {
-            inscripcion.setTipo(TipoInscripcion.FAMILIAR);
-        }
-
         if (!esDniValido(nuevoFamiliar.getDni())) {
             return prepararVistaError(model, inscripcion, "❌ DNI inválido.");
         }
@@ -96,19 +92,25 @@ public class AmpliarInscripcionController {
         } else {
             nuevoFamiliar.setIdInscripcion(id);
             socioRepository.addSocio(nuevoFamiliar);
-            mensajeAccion = "Familiar añadido correctamente.";
+            mensajeAccion = "✔ Familiar añadido correctamente.";
         }
 
+        // Actualizar familiares en memoria
         inscripcion.setFamiliares(socioRepository.getSociosByInscripcionId(id));
+
+        // Recalcular cuota correctamente
         inscripcion.recalcularCuota();
+
+        // Si hay menores o múltiples adultos → FAMILIAR
+        if (inscripcion.getNumAdultos() > 1 || inscripcion.getNumMenores() > 0) {
+            inscripcion.setTipo(TipoInscripcion.FAMILIAR);
+        }
+
+        // Guardar tipo + cuota en BD
         inscripcionRepository.updateInscripcion(inscripcion);
 
         return prepararVistaCorrecta(model, inscripcion, mensajeAccion);
     }
-
-    /* ==================================
-       MÉTODOS AUXILIARES PARA LA VISTA
-       ================================== */
 
     private void addDatosVista(ModelAndView model, Inscripcion inscripcion) {
         model.addObject("inscripcion", inscripcion);

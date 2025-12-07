@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.cliente;
+package es.uco.pw.practica1.cliente.inscripcion;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;

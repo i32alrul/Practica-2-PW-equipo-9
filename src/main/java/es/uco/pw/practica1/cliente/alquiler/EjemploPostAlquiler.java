@@ -1,3 +1,4 @@
+package es.uco.pw.practica1.cliente.alquiler;
 /*package es.uco.pw.practica1.cliente;
 
 import java.time.LocalDate;
