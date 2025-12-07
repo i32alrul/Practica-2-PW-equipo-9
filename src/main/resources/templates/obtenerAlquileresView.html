@@ -3,82 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <title>Listado de Alquileres</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <header>
-        <div class="container header-container">
-            <div class="logo-section">
-                <img src="/logo.svg" alt="Club Náutico Logo">
-                <h1>Club Náutico Profesional</h1>
-            </div>
-            
-            <!-- Menú -->
-            <nav class="top-nav">
-                <ul>
-                    <li><a href="/home">Inicio</a></li>
-                    <li><a href="/obtenerSocios">Socios</a></li>
-                    <li><a href="/verPatrones">Patrones</a></li>
-                    <li><a href="/verInscripciones">Inscripciones</a></li>
-                    <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
-                    <li><a href="/verAlquileres">Alquileres</a></li>
-                    <li><a href="/verReservas">Reservas</a></li>
-                </ul>
-            </nav>
+
+<header>
+    <div class="container header-container">
+        <div class="logo-section">
+            <img src="/logo.svg" alt="Club Náutico Logo">
+            <h1>Club Náutico Profesional</h1>
         </div>
-    </header>
-    <main>
-        <div class="container">
-            <h1>⛵ Listado de Alquileres</h1>
 
-            <!-- Mensaje de estado -->
-            <div th:if="${mensaje}">
-                <p th:text="${mensaje}" style="color: green; font-weight: bold;"></p>
-            </div>
+        <!-- Menú -->
+        <nav class="top-nav">
+            <ul>
+                <li><a href="/home">Inicio</a></li>
+                <li><a href="/obtenerSocios">Socios</a></li>
+                <li><a href="/verPatrones">Patrones</a></li>
+                <li><a href="/verInscripciones">Inscripciones</a></li>
+                <li><a href="/verEmbarcaciones">Embarcaciones</a></li>
+                <li><a href="/verAlquileres">Alquileres</a></li>
+                <li><a href="/verReservas">Reservas</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
 
-            <!-- Tabla de alquileres -->
-            <table border="1" style="border-collapse: collapse; width: 90%; margin-top: 20px;">
-                <thead style="background-color: #f0f0f0;">
-                    <tr>
-                        <th>ID</th>
-                        <th>Titular</th>
-                        <th>DNI del Socio</th>
-                        <th>Matrícula</th>
-                        <th>Fecha Inicio</th>
-                        <th>Fecha Fin</th>
-                        <th>Nº Personas</th>
-                        <th>Precio (€)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="alquiler : ${alquileres}">
-                        <td th:text="${alquiler.id}"></td>
-                        <td th:text="${alquiler.titular}"></td>
-                        <td th:text="${alquiler.dniSocio}"></td>
-                        <td th:text="${alquiler.matriculaEmbarcacion}"></td>
-                        <td th:text="${alquiler.fechaInicio}"></td>
-                        <td th:text="${alquiler.fechaFin}"></td>
-                        <td th:text="${alquiler.numPersonas}"></td>
-                        <td th:text="${#numbers.formatDecimal(alquiler.precio, 1, 2)}"></td> <!-- ✅ Dos decimales -->
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(alquileres)}">
-                        <td colspan="8" style="text-align: center; color: gray;">No hay alquileres registrados.</td>
-                    </tr>
-                </tbody>
-            </table>
+<main>
+    <div class="container">
+        <h1>⛵ Listado de Alquileres</h1>
 
+        <!-- Mensaje de estado -->
+        <div th:if="${mensaje}">
+            <p th:text="${mensaje}" style="color: green; font-weight: bold;"></p>
+        </div>
+
+        <!-- Tabla de alquileres -->
+        <table border="1" style="border-collapse: collapse; width: 90%; margin-top: 20px;">
+            <thead style="background-color: #f0f0f0;">
+                <tr>
+                    <th>ID</th>
+                    <th>DNI del Socio</th>
+                    <th>Matrícula</th>
+                    <th>Fecha Inicio</th>
+                    <th>Fecha Fin</th>
+                    <th>Precio (€)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="alquiler : ${alquileres}">
+                    <td th:text="${alquiler.id}"></td>
+                    <td th:text="${alquiler.dniSocio}"></td>
+                    <td th:text="${alquiler.matriculaEmbarcacion}"></td>
+                    <td th:text="${alquiler.fechaInicio}"></td>
+                    <td th:text="${alquiler.fechaFin}"></td>
+                    <td th:text="${#numbers.formatDecimal(alquiler.precio, 1, 2)}"></td>
+                </tr>
+
+                <!-- Mensaje si la lista está vacía -->
+                <tr th:if="${#lists.isEmpty(alquileres)}">
+                    <td colspan="6" style="text-align: center; color: gray;">
+                        No hay alquileres registrados.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Botones -->
         <div class="acciones" style="margin-top: 20px;">
             <a href="/insertarAlquiler">➕ Crear nuevo alquiler</a>
             <a href="/home">🏠 Volver al inicio</a>
         </div>
+    </div>
+</main>
 
-        </div>
-    </main>
-
-    <footer>
-
-        <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
-    </footer>
+<footer>
+    <p>&copy; 2025 Club Náutico Profesional. Todos los derechos reservados.</p>
+</footer>
 
 </body>
 </html>

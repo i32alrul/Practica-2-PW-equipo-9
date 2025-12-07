@@ -36,11 +36,11 @@
         <p th:text="${mensaje}" style="color: green; font-weight: bold;"></p>
     </div>
 
-    <form th:action="@{/insertarAlquiler}" method="post" class="form-box">
+    <form th:action="@{/insertarAlquiler}" th:object="${alquiler}" method="post" class="form-box">
 
         <!-- SOCIO TITULAR -->
         <label for="dniSocio">Socio Titular:</label>
-        <select id="dniSocio" name="dniSocio" required>
+        <select id="dniSocio" name="dniSocio" th:field="*{dniSocio}" required>
             <option value="">Seleccione un socio</option>
             <option th:each="s : ${socios}"
                     th:value="${s.dni}"
@@ -50,20 +50,35 @@
 
         <!-- FECHAS -->
         <label for="fechaInicio">Fecha Inicio:</label>
-        <input type="date" id="fechaInicio" name="fechaInicio" required>
+        <input type="date" id="fechaInicio" th:field="*{fechaInicio}" required>
 
         <label for="fechaFin">Fecha Fin:</label>
-        <input type="date" id="fechaFin" name="fechaFin" required>
+        <input type="date" id="fechaFin" th:field="*{fechaFin}" required>
+
+        <!-- BOTÓN PARA BUSCAR EMBARCACIONES -->
+        <button type="submit" name="action" value="buscar" class="btn-warning">
+            🔍 Buscar embarcaciones
+        </button>
 
         <!-- EMBARCACIONES DISPONIBLES -->
         <label>Embarcación disponible:</label>
-        <select id="matriculaEmbarcacion" name="matriculaEmbarcacion" required>
+        <select id="matriculaEmbarcacion" name="matriculaEmbarcacion"
+                th:field="*{matriculaEmbarcacion}" required
+                th:disabled="${#lists.isEmpty(embarcacionesDisponibles)}">
+
             <option value="">Seleccione una embarcación</option>
-            <option th:each="e : ${embarcaciones}"
+
+            <option th:each="e : ${embarcacionesDisponibles}"
                     th:value="${e.matricula}"
                     th:text="${e.nombre + ' | ' + e.tipo + ' | Plazas: ' + e.numPlazas}">
             </option>
         </select>
+
+        <!-- MENSAJE SI NO HAY -->
+        <p th:if="${#lists.isEmpty(embarcacionesDisponibles)}"
+           style="color: red; font-weight: bold;">
+            ⚠ No hay embarcaciones disponibles para esas fechas
+        </p>
 
         <!-- PASAJEROS -->
         <label>Pasajeros (opcional):</label>
@@ -75,7 +90,11 @@
         </select>
         <small>Pulsa Ctrl (Windows) o Cmd (Mac) para seleccionar varios</small>
 
-        <button type="submit" class="btn-primary">Guardar Alquiler</button>
+        <button type="submit" class="btn-primary"
+                th:disabled="${#lists.isEmpty(embarcacionesDisponibles)}">
+            Guardar Alquiler
+        </button>
+
     </form>
 </div>
 </main>
