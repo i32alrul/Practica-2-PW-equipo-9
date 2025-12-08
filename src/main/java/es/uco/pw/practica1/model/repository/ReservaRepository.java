@@ -188,7 +188,7 @@ public class ReservaRepository extends AbstractRepository {
             Integer count = jdbcTemplate.queryForObject(query, Integer.class, matricula, java.sql.Date.valueOf(fecha));
             return count != null && count == 0;
         } catch (DataAccessException e) {
-            return false; // Ante la duda, decimos que no está libre
+            return false; 
         }
     }
 }

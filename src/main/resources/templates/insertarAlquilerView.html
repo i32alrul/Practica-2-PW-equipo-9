@@ -63,12 +63,10 @@
             th:field="*{fechaFin}"
             required />
 
-
         <!-- BOTÓN PARA BUSCAR EMBARCACIONES -->
         <button type="submit" name="buscar" value="true" class="btn-warning">
-        🔍 Buscar embarcaciones
+            🔍 Buscar embarcaciones
         </button>
-
 
         <!-- EMBARCACIONES DISPONIBLES -->
         <label>Embarcación disponible:</label>
@@ -85,11 +83,6 @@
             </option>
         </select>
 
-        <!-- MENSAJE SI NO HAY EMBARCACIONES -->
-        <p th:if="${#lists.isEmpty(embarcacionesDisponibles)}"
-           style="color: red; font-weight: bold;">
-        </p>
-
         <!-- PASAJEROS -->
         <label>Pasajeros (opcional):</label>
         <select name="pasajeros" multiple size="4">
@@ -101,12 +94,17 @@
         <small>Pulsa Ctrl (Windows) o Cmd (Mac) para seleccionar varios</small>
 
         <!-- BOTÓN FINAL -->
+
         <button type="submit" class="btn-primary" name="guardar" value="true"
-        th:disabled="${#lists.isEmpty(embarcacionesDisponibles)}">
-        Guardar Alquiler
+                th:disabled="${#lists.isEmpty(embarcacionesDisponibles)}">
+            Guardar Alquiler
         </button>
-
-
+        </form>
+         <!-- Acciones -->
+            <div class="acciones mt-4">
+                <a href="/verAlquileres" class="btn-main">➕ Ver Alquileres</a>
+                <a href="/home" class="btn-main">🏠 Volver al inicio</a>
+            </div>
     </form>
 </div>
 </main>

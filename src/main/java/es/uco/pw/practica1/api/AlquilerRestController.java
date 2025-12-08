@@ -9,6 +9,7 @@ import es.uco.pw.practica1.model.repository.SocioRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -26,118 +27,117 @@ public class AlquilerRestController {
         this.alquilerRepo = alquilerRepo;
         this.socioRepo = socioRepo;
         this.pasajeroRepo = pasajeroRepo;
-
-        this.alquilerRepo.setSQLQueriesFileName("db/sql.properties");
-        this.socioRepo.setSQLQueriesFileName("db/sql.properties");
-        this.pasajeroRepo.setSQLQueriesFileName("db/sql.properties");
     }
 
-    /* =======================
-          GET
-    ======================== */
+   
 
     @GetMapping
     public ResponseEntity<List<Alquiler>> getAllAlquileres() {
-        return new ResponseEntity<>(alquilerRepo.obtenerAlquileres(), HttpStatus.OK);
-    }
-
-    @GetMapping("/fin/{fechaFin}")
-    public ResponseEntity<List<Alquiler>> getAlquileresByFechaFin(@PathVariable String fechaFin) {
-        return new ResponseEntity<>(alquilerRepo.obtenerAlquileresPorFechaFin(fechaFin), HttpStatus.OK);
+        return ResponseEntity.ok(alquilerRepo.obtenerAlquileres());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getAlquilerById(@PathVariable int id) {
         Alquiler alquiler = alquilerRepo.obtenerAlquilerPorId(id);
-        if (alquiler == null) return new ResponseEntity<>("No encontrado", HttpStatus.NOT_FOUND);
-        return new ResponseEntity<>(alquiler, HttpStatus.OK);
+        return alquiler == null ?
+                ResponseEntity.status(HttpStatus.NOT_FOUND).body("❌ Alquiler no encontrado") :
+                ResponseEntity.ok(alquiler);
+    }
+
+    @GetMapping("/fin/{fechaFin}")
+    public ResponseEntity<List<Alquiler>> getAlquileresByFechaFin(@PathVariable String fechaFin) {
+        return ResponseEntity.ok(alquilerRepo.obtenerAlquileresPorFechaFin(fechaFin));
     }
 
     @GetMapping("/disponibles/{inicio}/{fin}")
     public ResponseEntity<List<Embarcacion>> getDisponibles(
             @PathVariable String inicio,
             @PathVariable String fin) {
-        return new ResponseEntity<>(alquilerRepo.buscarDisponibles(inicio, fin), HttpStatus.OK);
+        return ResponseEntity.ok(alquilerRepo.buscarDisponibles(inicio, fin));
     }
 
-    /* =======================
-           POST
-    ======================== */
+
 
     @PostMapping(consumes = "application/json")
     public ResponseEntity<?> createAlquiler(@RequestBody Alquiler nuevoAlquiler) {
 
-        if (!nuevoAlquiler.getFechaInicio().isAfter(LocalDate.now())) {
-            return new ResponseEntity<>("El inicio debe ser en el futuro", HttpStatus.BAD_REQUEST);
-        }
+        if (nuevoAlquiler.getFechaInicio() == null || nuevoAlquiler.getFechaFin() == null)
+            return ResponseEntity.badRequest().body("❌ Fechas requeridas");
+
+        if (nuevoAlquiler.getFechaInicio().isBefore(LocalDate.now()))
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("❌ La fecha de inicio no puede ser pasada");
 
         boolean ok = alquilerRepo.addAlquiler(nuevoAlquiler);
-        if (!ok) return new ResponseEntity<>("Error al crear el alquiler", HttpStatus.INTERNAL_SERVER_ERROR);
-
-        return new ResponseEntity<>(nuevoAlquiler, HttpStatus.CREATED);
+        return ok ?
+                ResponseEntity.status(HttpStatus.CREATED).body(nuevoAlquiler) :
+                ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body("⚠ Error al crear el alquiler");
     }
 
-    /* =======================
-           PATCH
-    ======================== */
 
     @PatchMapping("/{id}/add/{dni}")
     public ResponseEntity<?> addPasajero(@PathVariable int id, @PathVariable String dni) {
 
         Alquiler alquiler = alquilerRepo.obtenerAlquilerPorId(id);
-        if (alquiler == null) return new ResponseEntity<>("Alquiler no existe", HttpStatus.NOT_FOUND);
+        if (alquiler == null)
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("⚠ Alquiler no existe");
 
         if (!alquiler.getFechaInicio().isAfter(LocalDate.now()))
-            return new ResponseEntity<>("No se puede modificar un alquiler pasado o en curso",
-                    HttpStatus.CONFLICT);
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("❌ Alquiler ya iniciado o pasado");
 
         if (socioRepo.obtenerSocioPorDni(dni) == null)
-            return new ResponseEntity<>("Socio no existe", HttpStatus.NOT_FOUND);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("⚠ Socio no existe");
 
         List<String> pasajeros = pasajeroRepo.findDnisByAlquilerId(id);
         if (pasajeros.contains(dni))
-            return new ResponseEntity<>("El socio ya está vinculado", HttpStatus.CONFLICT);
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("⚠ Ya está en el alquiler");
 
         pasajeros.add(dni);
+        pasajeroRepo.deletePasajerosByAlquilerId(id);
         pasajeroRepo.savePasajeros(id, pasajeros);
 
-        return new ResponseEntity<>("Pasajero añadido correctamente", HttpStatus.OK);
+        return ResponseEntity.ok("✔ Pasajero añadido");
     }
 
     @PatchMapping("/{id}/remove/{dni}")
     public ResponseEntity<?> removePasajero(@PathVariable int id, @PathVariable String dni) {
 
         Alquiler alquiler = alquilerRepo.obtenerAlquilerPorId(id);
-        if (alquiler == null) return new ResponseEntity<>("Alquiler no existe", HttpStatus.NOT_FOUND);
+        if (alquiler == null)
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("⚠ Alquiler no existe");
 
         List<String> pasajeros = pasajeroRepo.findDnisByAlquilerId(id);
         if (!pasajeros.contains(dni))
-            return new ResponseEntity<>("Ese socio no está en el alquiler", HttpStatus.CONFLICT);
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("⚠ El socio no está en el alquiler");
 
         pasajeros.remove(dni);
         pasajeroRepo.deletePasajerosByAlquilerId(id);
         pasajeroRepo.savePasajeros(id, pasajeros);
 
-        return new ResponseEntity<>("Pasajero eliminado correctamente", HttpStatus.OK);
+        return ResponseEntity.ok("✔ Pasajero eliminado");
     }
 
-    /* =======================
-           DELETE
-    ======================== */
+   
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteAlquiler(@PathVariable int id) {
 
         Alquiler alquiler = alquilerRepo.obtenerAlquilerPorId(id);
-        if (alquiler == null) return new ResponseEntity<>("No existe", HttpStatus.NOT_FOUND);
+        if (alquiler == null)
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("⚠ No existe");
 
         if (!alquiler.getFechaInicio().isAfter(LocalDate.now()))
-            return new ResponseEntity<>("No se puede cancelar un alquiler ya iniciado",
-                    HttpStatus.CONFLICT);
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("❌ No se puede cancelar un alquiler ya iniciado");
 
         pasajeroRepo.deletePasajerosByAlquilerId(id);
         alquilerRepo.deleteAlquiler(id);
 
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return ResponseEntity.noContent().build();
     }
 }
+
