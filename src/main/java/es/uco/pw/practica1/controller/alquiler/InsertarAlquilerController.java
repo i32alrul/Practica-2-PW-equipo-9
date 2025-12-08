@@ -58,11 +58,16 @@ public class InsertarAlquilerController {
             return mv;
         }
 
-        List<Embarcacion> disponibles =
-                embarcacionRepository.buscarEmbarcacionesDisponibles(
-                        alquiler.getFechaInicio(), alquiler.getFechaFin());
+        // CORRECCIÓN: Usamos AlquilerRepository que es quien tiene el método 'buscarDisponibles' por fechas
+        // y convertimos LocalDate a String porque así lo definimos en el repositorio.
+        List<Embarcacion> disponibles = alquilerRepository.buscarDisponibles(
+                alquiler.getFechaInicio().toString(), 
+                alquiler.getFechaFin().toString()
+        );
 
         mv.addObject("embarcacionesDisponibles", disponibles);
+        // Volvemos a pasar el objeto alquiler para no perder las fechas seleccionadas
+        mv.addObject("alquiler", alquiler);
         return mv;
     }
 
@@ -82,7 +87,8 @@ public class InsertarAlquilerController {
 
         // Calcular precio
         long dias = ChronoUnit.DAYS.between(alquiler.getFechaInicio(), alquiler.getFechaFin());
-        alquiler.setPrecio(Math.max(1, dias) * 20.0);
+        if (dias < 1) dias = 1;
+        alquiler.setPrecio(dias * 20.0);
 
         boolean insertado = alquilerRepository.addAlquiler(alquiler);
 
@@ -91,10 +97,12 @@ public class InsertarAlquilerController {
             return mv;
         }
 
+        // Recuperar el ID generado (asegúrate de haber añadido este método al Repo)
         int idAlquiler = alquilerRepository.obtenerUltimoIdInsertado();
 
-        // Guardar pasajeros (menos el titular)
-        if (pasajeros != null) {
+        // Guardar pasajeros (menos el titular para no duplicar)
+        if (pasajeros != null && !pasajeros.isEmpty()) {
+            // Eliminamos al titular de la lista de pasajeros extra si estuviera incluido
             pasajeros.remove(alquiler.getDniSocio());
             pasajeroRepository.savePasajeros(idAlquiler, pasajeros);
         }

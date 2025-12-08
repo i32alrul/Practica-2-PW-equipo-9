@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
-import es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco;
+//import es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco;
 import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 
@@ -83,7 +83,7 @@ public class EmbarcacionRestController {
         if (cambios.getNombre() != null && !cambios.getNombre().trim().isEmpty()) {
             actual.setNombre(cambios.getNombre());
         }
-        if (cambios.getTipo() != null && cambios.getTipo() != TipoBarco.NONE) {
+        if (cambios.getTipo() != null) {
             actual.setTipo(cambios.getTipo());
         }
         actual.setDimensiones(cambios.getDimensiones() > 0 ? cambios.getDimensiones() : actual.getDimensiones());

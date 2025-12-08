@@ -125,7 +125,14 @@ public class AlquilerRepository extends AbstractRepository {
     }
 }
 public int obtenerUltimoIdInsertado() {
-    return jdbcTemplate.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
+    try {
+        // Opción segura: Buscar el ID más alto
+        String query = "SELECT MAX(id) FROM alquiler";
+        Integer id = jdbcTemplate.queryForObject(query, Integer.class);
+        return id != null ? id : 0;
+    } catch (Exception e) {
+        return 0;
+    }
 }
 
 }
