@@ -34,4 +34,6 @@ public class Patron {
 
     public LocalDate getExpiracionTituloPatron() { return expiracionTituloPatron; }
     public void setExpiracionTituloPatron(LocalDate expiracionTituloPatron) { this.expiracionTituloPatron = expiracionTituloPatron; }
+
+    
 }

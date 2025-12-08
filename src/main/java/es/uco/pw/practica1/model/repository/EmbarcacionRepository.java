@@ -188,4 +188,19 @@ public class EmbarcacionRepository extends AbstractRepository {
             return embarcacion;
         }
     }
+
+    /**
+     * Comprueba si un patrón tiene embarcaciones asignadas.
+     */
+    public boolean tieneEmbarcacionesAsignadas(String dniPatron) {
+        try {
+            String query = sqlQueries.getProperty("verificar-barcos-por-patron");
+            if (query == null) query = "SELECT COUNT(*) FROM embarcacion WHERE patron = ?";
+            
+            Integer count = jdbcTemplate.queryForObject(query, Integer.class, dniPatron);
+            return count != null && count > 0;
+        } catch (DataAccessException e) {
+            return false;
+        }
+    }
 }

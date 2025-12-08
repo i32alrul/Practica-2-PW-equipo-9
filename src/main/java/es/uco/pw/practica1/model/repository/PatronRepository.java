@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.sql.Date;
 import java.util.List;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -60,4 +61,15 @@ public class PatronRepository extends AbstractRepository {
         return p;
     }
 
+    public boolean actualizarPatron(Patron patron) {
+        try {
+            return jdbcTemplate.update(sqlQueries.getProperty("update-patron"),
+                patron.getNombre(),
+                patron.getApellidos(),
+                java.sql.Date.valueOf(patron.getFechaNacimiento()),
+                java.sql.Date.valueOf(patron.getExpiracionTituloPatron()),
+                patron.getDni() // WHERE dni = ?
+            ) > 0;
+        } catch (DataAccessException e) { return false; }
+    }
 }
