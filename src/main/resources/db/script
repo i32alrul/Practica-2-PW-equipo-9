@@ -1,9 +1,10 @@
 DROP TABLE IF EXISTS reserva;
+DROP TABLE IF EXISTS pasajeros;
 DROP TABLE IF EXISTS alquiler;
 DROP TABLE IF EXISTS embarcacion;
+DROP TABLE IF EXISTS patron;
 DROP TABLE IF EXISTS socio;
 DROP TABLE IF EXISTS inscripcion;
-DROP TABLE IF EXISTS patron;
 
 -- =======================
 --  TABLA INSCRIPCION
@@ -13,7 +14,7 @@ CREATE TABLE IF NOT EXISTS inscripcion (
     dni VARCHAR(64) NOT NULL,
     tipo VARCHAR(64) NOT NULL,
     cuota DOUBLE NOT NULL DEFAULT 0.0,
-    CONSTRAINT ck_tipo_inscripcion CHECK (tipo IN ('INDIVIDUAL', 'FAMILIAR', 'NONE'))
+    CONSTRAINT ck_tipo_inscripcion CHECK (tipo IN ('INDIVIDUAL', 'FAMILIAR'))
 );
 
 -- =======================
@@ -27,19 +28,26 @@ CREATE TABLE IF NOT EXISTS socio (
     fechaNacimiento DATE NOT NULL,
     fechaInscripcion DATE NOT NULL,
     idInscripcion INT,
-    CONSTRAINT fk_socio_inscripcion FOREIGN KEY (idInscripcion) REFERENCES inscripcion(id)
+    CONSTRAINT fk_socio_inscripcion FOREIGN KEY (idInscripcion)
+        REFERENCES inscripcion(id)
+        ON DELETE SET NULL
 );
 
 -- =======================
 --  TABLA PATRON
 -- =======================
+-- =======================
+--  TABLA PATRON
+--  Versión corregida: patrón independiente de socio
+-- =======================
 CREATE TABLE IF NOT EXISTS patron (
     dni VARCHAR(64) PRIMARY KEY,
     nombre VARCHAR(64) NOT NULL,
     apellidos VARCHAR(64) NOT NULL,
-    fechanacimiento DATE NOT NULL,
+    fechaNacimiento DATE NOT NULL,
     expiracionTituloPatron DATE NOT NULL
 );
+
 
 -- =======================
 --  TABLA EMBARCACION
@@ -50,9 +58,11 @@ CREATE TABLE IF NOT EXISTS embarcacion (
     tipo VARCHAR(64) NOT NULL,
     dimensiones INT NOT NULL,
     num_plazas INT NOT NULL,
-    patron VARCHAR(64) NOT NULL,
-    CONSTRAINT ck_tipo_embarcacion CHECK (tipo IN ('VELERO', 'MOTO', 'YATE', 'NONE')),
-    CONSTRAINT fk_embarcacion_patron FOREIGN KEY (patron) REFERENCES patron(dni)
+    patron VARCHAR(64),
+    CONSTRAINT ck_tipo_embarcacion CHECK (tipo IN ('VELERO', 'MOTO', 'YATE')),
+    CONSTRAINT fk_embarcacion_patron FOREIGN KEY (patron)
+        REFERENCES patron(dni)
+        ON DELETE SET NULL
 );
 
 -- =======================
@@ -60,13 +70,30 @@ CREATE TABLE IF NOT EXISTS embarcacion (
 -- =======================
 CREATE TABLE IF NOT EXISTS alquiler (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    titular VARCHAR(64) NOT NULL,
     dniSocio VARCHAR(64) NOT NULL,
     matriculaEmbarcacion VARCHAR(64) NOT NULL,
     fechaInicio DATE NOT NULL,
     fechaFin DATE NOT NULL,
-    numPersonas INT NOT NULL,
-    precio DOUBLE NOT NULL
+    precio DOUBLE NOT NULL,
+
+    CONSTRAINT fk_alquiler_socio FOREIGN KEY (dniSocio)
+        REFERENCES socio(dni),
+
+    CONSTRAINT fk_alquiler_embarcacion FOREIGN KEY (matriculaEmbarcacion)
+        REFERENCES embarcacion(matricula)
+);
+
+-- =======================
+-- TABLA PASAJEROS (N:N)
+-- =======================
+CREATE TABLE IF NOT EXISTS pasajeros (
+    idAlquiler INT NOT NULL,
+    dniSocio VARCHAR(64) NOT NULL,
+    PRIMARY KEY(idAlquiler, dniSocio),
+    FOREIGN KEY (idAlquiler) REFERENCES alquiler(id)
+        ON DELETE CASCADE,
+    FOREIGN KEY (dniSocio) REFERENCES socio(dni)
+        ON DELETE CASCADE
 );
 
 -- =======================
@@ -77,8 +104,15 @@ CREATE TABLE IF NOT EXISTS reserva (
     fechaReserva DATE NOT NULL,
     plazas INT NOT NULL,
     proposito VARCHAR(64) NOT NULL,
-    patron VARCHAR(64) NOT NULL,
     dniSocio VARCHAR(64) NOT NULL,
+    matriculaEmbarcacion VARCHAR(64) NOT NULL,
     precio DOUBLE NOT NULL DEFAULT 0,
-    CONSTRAINT fk_reserva_patron FOREIGN KEY (patron) REFERENCES patron(dni)
+
+    CONSTRAINT fk_reserva_socio FOREIGN KEY (dniSocio)
+        REFERENCES socio(dni),
+
+    CONSTRAINT fk_reserva_embarcacion FOREIGN KEY (matriculaEmbarcacion)
+        REFERENCES embarcacion(matricula)
 );
+
+

@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.cliente;
+package es.uco.pw.practica1.cliente.socio;
 
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Buscar embarcaciones disponibles</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<h1>🔍 Buscar embarcaciones disponibles</h1>
+
+<form action="/buscarDisponibles" method="post">
+    <label>Fecha inicio:</label>
+    <input type="date" name="fechaInicio" required>
+
+    <label>Fecha fin:</label>
+    <input type="date" name="fechaFin" required>
+    
+    <button type="submit">Buscar</button>
+</form>
+
+<div th:if="${mensaje}">
+    <p th:text="${mensaje}"></p>
+</div>
+
+<table th:if="${disponibles}">
+    <thead>
+        <tr>
+            <th>Matrícula</th>
+            <th>Nombre</th>
+            <th>Tipo</th>
+            <th>Plazas</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="e : ${disponibles}">
+            <td th:text="${e.matricula}"></td>
+            <td th:text="${e.nombre}"></td>
+            <td th:text="${e.tipo}"></td>
+            <td th:text="${e.plazas}"></td>
+        </tr>
+    </tbody>
+</table>
+
+<a href="/home">Volver al inicio</a>
+
+</body>
+</html>

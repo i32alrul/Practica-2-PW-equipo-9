@@ -101,12 +101,6 @@ public class SocioRestController {
             return new ResponseEntity<>("Error insertando socio", HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
-        inscripcion.setFamiliares(
-                socioRepo.getSociosByInscripcionId(idInscripcion)
-        );
-        inscripcion.recalcularCuota();
-        inscripcionRepository.updateInscripcion(inscripcion);
-
         return new ResponseEntity<>(nuevoFamiliar, HttpStatus.CREATED);
     }
     @PatchMapping(path = "/{dni}", consumes = "application/json")

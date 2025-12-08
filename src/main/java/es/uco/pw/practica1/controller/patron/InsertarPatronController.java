@@ -142,12 +142,13 @@ public class InsertarPatronController {
         ---------------------------------------------------------- */
         try {
             Patron patron = new Patron(
-                nombre,
-                apellidos,
-                dni,
-                fechaNac,
-                fechaExp
-            );
+                    dni,        //DNI
+                    nombre,     // Nombre
+                    apellidos,  // Apellidos
+                    fechaNac,   // Fecha nacimiento
+                    fechaExp    // Fecha expiración título
+                );
+
 
             boolean exito = patronRepository.addPatron(patron);
 

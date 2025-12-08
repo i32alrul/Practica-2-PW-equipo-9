@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.cliente;
+package es.uco.pw.practica1.cliente.socio;
 
 import java.time.LocalDate;
 

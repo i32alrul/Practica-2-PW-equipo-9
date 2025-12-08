@@ -4,7 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
-import java.sql.Date;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -14,157 +14,181 @@ import es.uco.pw.practica1.model.domain.reserva.Reserva;
 
 /**
  * Repositorio encargado de gestionar la persistencia de reservas.
- *
- * Proporciona operaciones CRUD sobre la tabla de reservas:
- * - Obtener todas las reservas.
- * - Insertar una nueva reserva.
- * - Actualizar una reserva existente.
- * - Eliminar una reserva por ID.
+ * ACTUALIZADO: Gestión directa de 'matriculaEmbarcacion' (sin patrón).
  */
 @Repository
 public class ReservaRepository extends AbstractRepository {
 
-    /**
-     * Constructor que inicializa la plantilla JDBC y el archivo de consultas SQL.
-     *
-     * @param jdbcTemplate JdbcTemplate para ejecutar consultas SQL.
-     */
     public ReservaRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
         setSQLQueriesFileName("db/sql.properties");
     }
 
     /**
+     * RowMapper reutilizable.
+     * Convierte la fila de la BD al objeto Reserva usando la nueva columna 'matriculaEmbarcacion'.
+     */
+    private static class ReservaRowMapper implements RowMapper<Reserva> {
+        @Override
+        public Reserva mapRow(ResultSet rs, int rowNum) throws SQLException {
+            Reserva reserva = new Reserva();
+            reserva.setId(rs.getInt("id"));
+            reserva.setFechaReserva(
+                rs.getDate("fechaReserva") != null 
+                    ? rs.getDate("fechaReserva").toLocalDate()
+                    : null
+            );
+            reserva.setPlazas(rs.getInt("plazas"));
+            reserva.setProposito(rs.getString("proposito"));
+            reserva.setDniSocio(rs.getString("dniSocio"));
+            
+            // CAMBIO IMPORTANTE: Mapeamos la matrícula, no el patrón
+            reserva.setMatriculaEmbarcacion(rs.getString("matriculaEmbarcacion"));
+            
+            reserva.setPrecio(rs.getDouble("precio"));
+            return reserva;
+        }
+    }
+
+    /**
      * Obtiene la lista completa de reservas.
-     *
-     * Cada reserva incluye:
-     * - Fecha de reserva
-     * - Número de plazas
-     * - Propósito de la reserva
-     * - DNI del patrón
-     * - DNI del socio
-     * - Precio calculado
-     *
-     * @return Lista de reservas o null si la consulta no existe.
      */
     public List<Reserva> obtenerReservas() {
         try {
             String query = sqlQueries.getProperty("listar-reservas");
-            if (query != null) {
-                // Mapear cada fila del resultado a un objeto Reserva
-                return jdbcTemplate.query(query, new RowMapper<Reserva>() {
-                    @Override
-                    public Reserva mapRow(ResultSet rs, int rowNum) throws SQLException {
-                        Reserva reserva = new Reserva();
-                        reserva.setId(rs.getInt("id"));
-                        reserva.setFechaReserva(
-                            rs.getDate("fechaReserva") != null
-                                ? rs.getDate("fechaReserva").toLocalDate()
-                                : LocalDate.now()
-                        );
-                        reserva.setPlazas(rs.getInt("plazas"));
-                        reserva.setProposito(rs.getString("proposito"));
-                        reserva.setPatron(rs.getString("patron"));
-                        reserva.setDniSocio(rs.getString("dniSocio")); // ✅ incluir socio
-                        reserva.setPrecio(rs.getDouble("precio"));     // ✅ incluir precio
-                        return reserva;
-                    }
-                });
-            } else {
+            if (query == null) {
                 System.err.println("❌ Query 'listar-reservas' no encontrada en sql.properties");
-                return null;
+                return List.of();
             }
+            return jdbcTemplate.query(query, new ReservaRowMapper());
         } catch (DataAccessException e) {
             System.err.println("⚠️ Error al recuperar reservas: " + e.getMessage());
-            throw new RuntimeException("Error al acceder a los datos de reservas", e);
+            return List.of();
         }
     }
 
     /**
-     * Inserta una nueva reserva en la base de datos.
-     *
-     * Antes de guardar, calcula automáticamente el precio de la reserva.
-     *
-     * @param reserva Reserva a insertar.
-     * @return true si la inserción fue exitosa.
+     * Obtiene una reserva por ID.
+     */
+    public Reserva obtenerReserva(int id) {
+        try {
+            String query = sqlQueries.getProperty("obtener-reserva-por-id");
+            if (query == null) {
+                System.err.println("❌ Query 'obtener-reserva-por-id' no encontrada en sql.properties");
+                return null;
+            }
+            return jdbcTemplate.queryForObject(query, new ReservaRowMapper(), id);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        } catch (DataAccessException e) {
+            System.err.println("⚠️ Error al obtener reserva por ID: " + e.getMessage());
+            throw new RuntimeException("Error al acceder a los datos de la reserva", e);
+        }
+    }
+
+    /**
+     * Obtiene reservas futuras.
+     */
+    public List<Reserva> obtenerReservasFuturas(LocalDate fecha) {
+        try {
+            String query = sqlQueries.getProperty("listar-reservas-futuras");
+            if (query == null) {
+                System.err.println("❌ Query 'listar-reservas-futuras' no encontrada en sql.properties");
+                return List.of();
+            }
+            return jdbcTemplate.query(query,
+                new ReservaRowMapper(), java.sql.Date.valueOf(fecha));
+        } catch (DataAccessException e) {
+            System.err.println("⚠️ Error al buscar reservas futuras: " + e.getMessage());
+            return List.of();
+        }
+    }
+
+    /**
+     * Inserta una nueva reserva.
+     * Se guarda la MATRÍCULA del barco directamente.
      */
     public boolean addReserva(Reserva reserva) {
         try {
             String query = sqlQueries.getProperty("insert-reserva");
-
-            if (query != null) {
-                // 💰 Calcular precio antes de persistir
-                reserva.calcularPrecio();
-
-                int result = jdbcTemplate.update(query,
-                    java.sql.Date.valueOf(reserva.getFechaReserva()),
-                    reserva.getPlazas(),
-                    reserva.getProposito(),
-                    reserva.getPatron(),
-                    reserva.getDniSocio(),
-                    reserva.getPrecio()
-                );
-
-                return result > 0;
-            } else {
+            if (query == null) {
                 System.err.println("❌ Query 'insert-reserva' no encontrada en sql.properties");
                 return false;
             }
+            // La llamada a calcularPrecio() se elimina, es responsabilidad de la capa de servicio.
+            // El orden de los interrogantes (?) coincide con sql.properties:
+            // fecha, plazas, proposito, MATRICULA, socio, precio
+            return jdbcTemplate.update(query,
+                java.sql.Date.valueOf(reserva.getFechaReserva()),
+                reserva.getPlazas(),
+                reserva.getProposito(),
+                reserva.getMatriculaEmbarcacion(), // <--- Guardamos matrícula
+                reserva.getDniSocio(),
+                reserva.getPrecio()
+            ) > 0;
         } catch (DataAccessException e) {
             System.err.println("⚠️ Error al insertar reserva: " + e.getMessage());
-            throw new RuntimeException("Error al insertar reserva", e);
+            return false;
         }
     }
 
     /**
-     * Actualiza una reserva existente en la base de datos.
-     *
-     * @param reserva Reserva con datos actualizados.
-     * @return true si la actualización fue exitosa.
+     * Actualiza una reserva existente.
      */
     public boolean actualizarReserva(Reserva reserva) {
         try {
             String query = sqlQueries.getProperty("update-reserva");
-            if (query != null) {
-                int result = jdbcTemplate.update(query,
-                    java.sql.Date.valueOf(reserva.getFechaReserva()),
-                    reserva.getPlazas(),
-                    reserva.getProposito(),
-                    reserva.getPatron(),
-                    reserva.getDniSocio(),
-                    reserva.getPrecio()
-                );
-                return result > 0;
-            } else {
+            if (query == null) {
                 System.err.println("❌ Query 'update-reserva' no encontrada en sql.properties");
                 return false;
             }
+            // La llamada a calcularPrecio() se elimina, es responsabilidad de la capa de servicio.
+            return jdbcTemplate.update(query,
+                java.sql.Date.valueOf(reserva.getFechaReserva()),
+                reserva.getPlazas(),
+                reserva.getProposito(),
+                reserva.getMatriculaEmbarcacion(), // <--- Actualizamos matrícula
+                reserva.getDniSocio(),
+                reserva.getPrecio(),
+                reserva.getId()
+            ) > 0;
         } catch (DataAccessException e) {
             System.err.println("⚠️ Error al actualizar reserva: " + e.getMessage());
-            throw new RuntimeException("Error al actualizar reserva", e);
+            return false;
         }
     }
 
     /**
-     * Elimina una reserva existente por su ID.
-     *
-     * @param id ID de la reserva a eliminar.
-     * @return true si la eliminación fue exitosa.
+     * Elimina una reserva.
      */
     public boolean eliminarReserva(int id) {
         try {
             String query = sqlQueries.getProperty("delete-reserva");
-            if (query != null) {
-                int result = jdbcTemplate.update(query, id);
-                return result > 0;
-            } else {
+            if (query == null) {
                 System.err.println("❌ Query 'delete-reserva' no encontrada en sql.properties");
                 return false;
             }
+            return jdbcTemplate.update(query, id) > 0;
         } catch (DataAccessException e) {
             System.err.println("⚠️ Error al eliminar reserva: " + e.getMessage());
-            throw new RuntimeException("Error al eliminar reserva", e);
+            return false;
         }
     }
 
+    /**
+     * Comprueba si un BARCO está libre en una fecha específica.
+     * Busca coincidencias por matrícula y fecha.
+     */
+    public boolean esBarcoLibre(String matricula, LocalDate fecha) {
+        try {
+            String query = sqlQueries.getProperty("check-disponibilidad-barco");
+            // Fallback de seguridad
+            if (query == null) query = "SELECT COUNT(*) FROM reserva WHERE matriculaEmbarcacion = ? AND fechaReserva = ?";
+            
+            Integer count = jdbcTemplate.queryForObject(query, Integer.class, matricula, java.sql.Date.valueOf(fecha));
+            return count != null && count == 0;
+        } catch (DataAccessException e) {
+            return false; 
+        }
+    }
 }

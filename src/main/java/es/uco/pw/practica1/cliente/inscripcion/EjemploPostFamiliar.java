@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.cliente;
+package es.uco.pw.practica1.cliente.inscripcion;
 
 import java.time.LocalDate;
 
@@ -17,7 +17,7 @@ public class EjemploPostFamiliar {
         // ============================
         // 1️ DNI del titular EXISTENTE
         // ============================
-        String dniTitular = "05319075A";   // <-- CAMBIA ESTO por un DNI válido de tu BD
+        String dniTitular = "05319075A";   
 
         // ============================
         // 2️ Crear familiar nuevo
@@ -29,7 +29,7 @@ public class EjemploPostFamiliar {
                 "Calle Luna 12",
                 LocalDate.of(2015, 5, 6),  // fecha nacimiento
                 LocalDate.now(),           // fecha inscripción
-                0                          // idInscripcion lo rellena el servidor
+                0                   // idInscripcion lo rellena el servidor
         );
 
         try {
