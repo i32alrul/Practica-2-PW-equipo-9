@@ -1,0 +1,54 @@
+package es.uco.pw.practica1.cliente.embarcacion;
+
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestTemplate;
+
+public class EjemploDeleteEmbarcacion {
+
+    public static void main(String[] args) {
+
+        RestTemplate rest = new RestTemplate();
+        String baseURL = "http://localhost:8080/api/embarcaciones";
+
+        // ========= EJEMPLO 1: DELETE válido - Embarcación sin alquileres ni reservas =========
+        try {
+            System.out.println("\n==== DELETE 1: Eliminar embarcación sin vínculos ====");
+
+            // Asegúrate de que esta matrícula exista en tu BD y NO esté vinculada a alquileres/reservas
+            String matriculaAEliminar = "9876-XYZ"; 
+
+            rest.delete(baseURL + "/{matricula}", matriculaAEliminar);
+            System.out.println("Embarcación con matrícula " + matriculaAEliminar + " eliminada con éxito.");
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("Error en DELETE 1: " + e.getStatusCode() + " -> " + e.getResponseBodyAsString());
+        }
+
+        // ========= EJEMPLO 2: DELETE a embarcación que NO existe =========
+        try {
+            System.out.println("\n==== DELETE 2: Eliminar embarcación inexistente ====");
+
+            String matriculaInexistente = "0000-XXX"; 
+
+            rest.delete(baseURL + "/{matricula}", matriculaInexistente);
+            System.out.println("Embarcación con matrícula " + matriculaInexistente + " eliminada con éxito (esto no debería pasar).");
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("Respuesta esperada. Error en DELETE 2: " + e.getStatusCode() + " -> " + e.getResponseBodyAsString());
+        }
+
+        // ========= EJEMPLO 3: DELETE a embarcación con ALQUILERES/RESERVAS (CONFLICT) =========
+        try {
+            System.out.println("\n==== DELETE 3: Eliminar embarcación con alquileres/reservas ====");
+
+            // Para que esta prueba funcione, la matrícula '9876-XYZ' debe tener un alquiler o reserva en la BD.
+            String matriculaVinculada = "7623LIO"; 
+
+            rest.delete(baseURL + "/{matricula}", matriculaVinculada);
+            System.out.println("Embarcación con matrícula " + matriculaVinculada + " eliminada con éxito (esto no debería pasar).");
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("Respuesta esperada. Error en DELETE 3: " + e.getStatusCode() + " -> " + e.getResponseBodyAsString());
+        }
+    }
+}
