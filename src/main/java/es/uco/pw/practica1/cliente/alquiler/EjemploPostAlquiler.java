@@ -17,8 +17,8 @@ public class EjemploPostAlquiler {
         RestTemplate rest = new RestTemplate();
         String baseURL = "http://localhost:8080";
         
-        LocalDate fechaInicio = LocalDate.of(2024, 12, 20);
-        LocalDate fechaFin = LocalDate.of(2025, 12, 30);
+        LocalDate fechaInicio = LocalDate.of(2030, 12, 20);
+        LocalDate fechaFin = LocalDate.of(2030, 12, 30);
         
         String fechaInicioStr = fechaInicio.toString();
         String fechaFinStr = fechaFin.toString();
@@ -79,7 +79,7 @@ public class EjemploPostAlquiler {
                     Alquiler.class
                 );
 
-                System.out.println("✅ Alquiler creado con éxito.");
+                System.out.println(" Alquiler creado con éxito.");
                 System.out.println("HTTP Status: " + respuestaPost.getStatusCode());
                 System.out.println("Datos devueltos: " + respuestaPost.getBody());
                 

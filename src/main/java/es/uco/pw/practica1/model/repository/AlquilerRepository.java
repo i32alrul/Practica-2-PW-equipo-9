@@ -127,10 +127,17 @@ public class AlquilerRepository extends AbstractRepository {
                     Embarcacion e = new Embarcacion();
                     e.setMatricula(rs.getString("matricula"));
                     e.setNombre(rs.getString("nombre"));
-                    // OJO: Asegúrate de que TipoBarco.valueOf funciona (o usa rs.getString si da error)
-                    e.setTipo(TipoBarco.valueOf(rs.getString("tipo"))); 
+                    String tipoString = rs.getString("tipo");
+                    if (tipoString != null) {
+                        try {
+                            e.setTipo(TipoBarco.valueOf(tipoString.toUpperCase()));
+                        } catch (IllegalArgumentException ex) {
+                            System.err.println("Error al convertir tipo barco: " + tipoString);
+                            e.setTipo(null); 
+                        }
+                    }                    
                     e.setDimensiones(rs.getInt("dimensiones"));
-                    e.setNumPlazas(rs.getInt("numPlazas"));
+                    e.setNumPlazas(rs.getInt("num_plazas"));
                     e.setPatron(rs.getString("patron"));
                     return e;
                 }
