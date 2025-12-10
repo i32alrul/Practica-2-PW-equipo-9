@@ -127,6 +127,7 @@ public class AlquilerRepository extends AbstractRepository {
                     Embarcacion e = new Embarcacion();
                     e.setMatricula(rs.getString("matricula"));
                     e.setNombre(rs.getString("nombre"));
+                    // Conversión segura del tipo de barco ya que es un Enum con todo mayúsculas
                     String tipoString = rs.getString("tipo");
                     if (tipoString != null) {
                         try {
