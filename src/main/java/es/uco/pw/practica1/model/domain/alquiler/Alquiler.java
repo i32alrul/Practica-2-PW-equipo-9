@@ -58,11 +58,21 @@ public class Alquiler {
     }
 
     public void calcularPrecio() {
-        if (fechaInicio != null && fechaFin != null) {
-            long dias = ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1;
-            this.precio = dias * 50.0; // Precio fijo 50 €/día
+    if (fechaInicio != null && fechaFin != null) {
+
+        long dias = ChronoUnit.DAYS.between(fechaInicio, fechaFin);
+
+        if (dias <= 0) dias = 1; // seguridad
+
+        int totalPersonas = 1; // titular
+
+        if (pasajeros != null) {
+            totalPersonas += pasajeros.size();
         }
+
+        this.precio = dias * totalPersonas * 20.0;
     }
+}
 
     @Override
     public String toString() {
