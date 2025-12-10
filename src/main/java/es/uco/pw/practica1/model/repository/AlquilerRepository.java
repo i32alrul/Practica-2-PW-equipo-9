@@ -48,12 +48,27 @@ public class AlquilerRepository extends AbstractRepository {
 
     public Alquiler obtenerAlquilerPorId(int id) {
         try {
-            return jdbcTemplate.queryForObject(
+            // 1. Recuperamos los datos de la tabla ALQUILER
+            Alquiler alquiler = jdbcTemplate.queryForObject(
                 sqlQueries.getProperty("listar-alquileres-por-id"), 
                 new AlquilerRowMapper(), 
                 id
             );
-        } catch (DataAccessException e) { return null; }
+
+            // 2. Recuperamos los PASAJEROS asociados 
+            if (alquiler != null) {
+                String sqlPasajeros = sqlQueries.getProperty("listar-pasajeros");
+                // jdbcTemplate.queryForList saca una lista de Strings directamente
+                List<String> listaPasajeros = jdbcTemplate.queryForList(sqlPasajeros, String.class, id);
+                
+                alquiler.setPasajeros(listaPasajeros);
+            }
+
+            return alquiler;
+
+        } catch (DataAccessException e) { 
+            return null; 
+        }
     }
 
     public List<Alquiler> obtenerAlquileresPorFechaFin(String fechaFin) {
@@ -211,5 +226,30 @@ public class AlquilerRepository extends AbstractRepository {
             }
         }
     }
+    // ==========================================
+    //  MÉTODO PARA ACTUALIZAR PRECIO
+    // ==========================================
+    public boolean actualizarPrecioAlquiler(int id, double nuevoPrecio) {
+        try {
+            // Busca la query 'update-alquiler-precio' en sql.properties
+            String sql = sqlQueries.getProperty("update-alquiler-precio");
+            
+            // Ejecuta el UPDATE: UPDATE alquiler SET precio = ? WHERE id = ?
+            return jdbcTemplate.update(sql, nuevoPrecio, id) > 0;
+            
+        } catch (DataAccessException e) {
+            System.err.println("Error actualizando precio del alquiler " + id + ": " + e.getMessage());
+            return false;
+        }
+    }
 
+    // Método para obtener plazas de una matrícula
+    public int obtenerCapacidadBarco(String matricula) {
+        try {
+            String sql = sqlQueries.getProperty("obtener-plazas-embarcacion");
+            return jdbcTemplate.queryForObject(sql, Integer.class, matricula);
+        } catch (Exception e) {
+            return 0; 
+        }
+    }
 }

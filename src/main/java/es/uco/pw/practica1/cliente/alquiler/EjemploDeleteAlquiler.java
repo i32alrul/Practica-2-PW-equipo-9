@@ -10,7 +10,7 @@ public class EjemploDeleteAlquiler {
         RestTemplate rest = new RestTemplate();
         String base = "http://localhost:8080/api/alquileres";
 
-        System.out.println("==== DELETE 1: Cancelar alquiler futuro ID 8===");
+        System.out.println("==== DELETE 1: Cancelar alquiler futuro ID 10===");
         deleteAlquiler(rest, base, 10);
 
         System.out.println("\n==== DELETE 2: Borrar alquiler inexistente ====");

@@ -85,7 +85,7 @@ public class AlquilerRestController {
         return ok ?
                 ResponseEntity.status(HttpStatus.CREATED).body(nuevoAlquiler) :
                 ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body("⚠ Error al crear el alquiler (Verifique datos o base de datos)");
+                        .body("!!!! Error al crear el alquiler (Verifique datos o base de datos)");
     }
 
 
@@ -101,12 +101,11 @@ public class AlquilerRestController {
                     .body("❌ Alquiler ya iniciado o pasado");
 
         if (socioRepo.obtenerSocioPorDni(dni) == null)
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("⚠ Socio no existe");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("!!!! Socio no existe");
 
         List<String> pasajeros = pasajeroRepo.findDnisByAlquilerId(id);
         if (pasajeros.contains(dni))
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("⚠ Ya está en el alquiler");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("!!!! Ya está en el alquiler");
 
         // NUEVO: Validación de aforo al añadir uno extra
         // Calculamos: 1 (Titular) + pasajeros actuales + 1 (El nuevo que queremos meter)
@@ -132,12 +131,12 @@ public class AlquilerRestController {
 
         Alquiler alquiler = alquilerRepo.obtenerAlquilerPorId(id);
         if (alquiler == null)
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("⚠ Alquiler no existe");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("!!!! Alquiler no existe");
 
         List<String> pasajeros = pasajeroRepo.findDnisByAlquilerId(id);
         if (!pasajeros.contains(dni))
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("⚠ El socio no está en el alquiler");
+                    .body("!!!! El socio no está en el alquiler");
 
         pasajeros.remove(dni);
         pasajeroRepo.deletePasajerosByAlquilerId(id);
@@ -152,7 +151,7 @@ public class AlquilerRestController {
 
         Alquiler alquiler = alquilerRepo.obtenerAlquilerPorId(id);
         if (alquiler == null)
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("⚠ No existe");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("!!!! No existe");
 
         if (!alquiler.getFechaInicio().isAfter(LocalDate.now()))
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -162,6 +161,14 @@ public class AlquilerRestController {
         alquilerRepo.deleteAlquiler(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+
+    // Endpoints adicionales 
+    @GetMapping("/capacidad/{matricula}")
+    public ResponseEntity<Integer> getCapacidad(@PathVariable String matricula) {
+        int plazas = alquilerRepo.obtenerCapacidadBarco(matricula);
+        return ResponseEntity.ok(plazas);
     }
 }
 
