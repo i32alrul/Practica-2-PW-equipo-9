@@ -67,18 +67,47 @@ public class AlquilerRepository extends AbstractRepository {
     }
 
     // --- MÉTODOS DE ESCRITURA ---
-
+    // ==========================================
+    //  MÉTODO ADD ALQUILER MODIFICADO
+    // ==========================================
+    
     public boolean addAlquiler(Alquiler alquiler) {
+        // 1. Calcular total de personas (Socio titular + lista de pasajeros)
+        int totalPersonas = 1; // Contamos al socio titular
+        if (alquiler.getPasajeros() != null) {
+            totalPersonas += alquiler.getPasajeros().size();
+        }
+
+        // 2. Validar capacidad antes de insertar
+        if (!validarCapacidadEmbarcacion(alquiler.getMatriculaEmbarcacion(), totalPersonas)) {
+            System.out.println("ERROR: El número de pasajeros (" + totalPersonas + ") excede la capacidad del barco.");
+            return false; // Cancelamos la operación
+        }
+
+        // 3. Insertar el Alquiler
         try {
-            return jdbcTemplate.update(
+            int filasAfectadas = jdbcTemplate.update(
                 sqlQueries.getProperty("insert-alquiler"),
                 alquiler.getDniSocio(),
                 alquiler.getMatriculaEmbarcacion(),
                 Date.valueOf(alquiler.getFechaInicio()),
                 Date.valueOf(alquiler.getFechaFin()),
                 alquiler.getPrecio()
-            ) > 0;
-        } catch (DataAccessException e) { return false; }
+            );
+
+            // 4. Si se creó el alquiler, guardamos los pasajeros
+            if (filasAfectadas > 0 && alquiler.getPasajeros() != null && !alquiler.getPasajeros().isEmpty()) {
+                // Recuperamos el ID generado automáticamente
+                int idAlquilerGenerado = obtenerUltimoIdInsertado();
+                guardarPasajeros(idAlquilerGenerado, alquiler.getPasajeros());
+            }
+
+            return filasAfectadas > 0;
+
+        } catch (DataAccessException e) { 
+            e.printStackTrace();
+            return false; 
+        }
     }
 
     public boolean deleteAlquiler(int id) {
@@ -109,30 +138,70 @@ public class AlquilerRepository extends AbstractRepository {
         } catch (DataAccessException e) { return List.of(); }
     }
     public boolean embarcacionOcupadaEnFechas(String matricula, LocalDate inicio, LocalDate fin) {
-    try {
-        Integer count = jdbcTemplate.queryForObject(
-            sqlQueries.getProperty("alquiler-ocupado-fechas"),
-            Integer.class,
-            matricula,
-            Date.valueOf(inicio),
-            Date.valueOf(fin)
-        );
+        try {
+            Integer count = jdbcTemplate.queryForObject(
+                sqlQueries.getProperty("alquiler-ocupado-fechas"),
+                Integer.class,
+                matricula,
+                Date.valueOf(inicio),
+                Date.valueOf(fin)
+            );
 
-        return count != null && count > 0;
+            return count != null && count > 0;
 
-    } catch (DataAccessException e) {
-        return false;
+        } catch (DataAccessException e) {
+            return false;
+        }
     }
-}
-public int obtenerUltimoIdInsertado() {
-    try {
-        // Opción segura: Buscar el ID más alto
-        String query = "SELECT MAX(id) FROM alquiler";
-        Integer id = jdbcTemplate.queryForObject(query, Integer.class);
-        return id != null ? id : 0;
-    } catch (Exception e) {
-        return 0;
+    public int obtenerUltimoIdInsertado() {
+        try {
+            // Opción segura: Buscar el ID más alto
+            String query = "SELECT MAX(id) FROM alquiler";
+            Integer id = jdbcTemplate.queryForObject(query, Integer.class);
+            return id != null ? id : 0;
+        } catch (Exception e) {
+            return 0;
+        }
     }
-}
+
+    // ==========================================
+    //  NUEVOS MÉTODOS DE VALIDACIÓN Y GUARDADO
+    // ==========================================
+
+    /**
+     * Valida si el número total de personas cabe en la embarcación.
+     */
+    public boolean validarCapacidadEmbarcacion(String matricula, int totalPersonas) {
+        try {
+            // Buscamos la query en el fichero properties
+            String sql = sqlQueries.getProperty("obtener-plazas-embarcacion"); 
+            
+            Integer numPlazas = jdbcTemplate.queryForObject(sql, Integer.class, matricula);
+
+            if (numPlazas == null) return false; // Si no encuentra el barco
+
+            return totalPersonas <= numPlazas;
+
+        } catch (DataAccessException e) {
+            System.err.println("Error validando capacidad: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Guarda la lista de pasajeros en la tabla 'pasajeros'
+     */
+    private void guardarPasajeros(int idAlquiler, List<String> dnisPasajeros) {
+        String sqlInsert = sqlQueries.getProperty("insert-pasajero");
+        
+        for (String dni : dnisPasajeros) {
+            try {
+                jdbcTemplate.update(sqlInsert, idAlquiler, dni);
+            } catch (DataAccessException e) {
+                System.err.println("Error al insertar pasajero " + dni + ": " + e.getMessage());
+                // Esto pasa si el DNI del pasajero no existe en la tabla SOCIO
+            }
+        }
+    }
 
 }

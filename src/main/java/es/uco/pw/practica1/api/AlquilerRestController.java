@@ -68,11 +68,24 @@ public class AlquilerRestController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("❌ La fecha de inicio no puede ser pasada");
 
+        // NUEVO: Validación de aforo antes de intentar guardar
+        // Calculamos: 1 (Socio titular) + lista de pasajeros
+        int numAcompanantes = (nuevoAlquiler.getPasajeros() != null) ? nuevoAlquiler.getPasajeros().size() : 0;
+        int totalPersonas = 1 + numAcompanantes;
+
+        boolean cabe = alquilerRepo.validarCapacidadEmbarcacion(nuevoAlquiler.getMatriculaEmbarcacion(), totalPersonas);
+        
+        if (!cabe) {
+            return ResponseEntity.status(HttpStatus.CONFLICT) // 409 Conflict
+                    .body("❌ El número de pasajeros (" + totalPersonas + ") excede la capacidad de la embarcación.");
+        }
+
+        // Si pasa la validación, procedemos a guardar
         boolean ok = alquilerRepo.addAlquiler(nuevoAlquiler);
         return ok ?
                 ResponseEntity.status(HttpStatus.CREATED).body(nuevoAlquiler) :
                 ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body("⚠ Error al crear el alquiler");
+                        .body("⚠ Error al crear el alquiler (Verifique datos o base de datos)");
     }
 
 
@@ -95,6 +108,18 @@ public class AlquilerRestController {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body("⚠ Ya está en el alquiler");
 
+        // NUEVO: Validación de aforo al añadir uno extra
+        // Calculamos: 1 (Titular) + pasajeros actuales + 1 (El nuevo que queremos meter)
+        int totalPersonasFuturas = 1 + pasajeros.size() + 1;
+
+        boolean cabe = alquilerRepo.validarCapacidadEmbarcacion(alquiler.getMatriculaEmbarcacion(), totalPersonasFuturas);
+
+        if (!cabe) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("❌ No se puede añadir pasajero: Se excede la capacidad de la embarcación.");
+        }
+
+        // Si cabe, procedemos a añadirlo
         pasajeros.add(dni);
         pasajeroRepo.deletePasajerosByAlquilerId(id);
         pasajeroRepo.savePasajeros(id, pasajeros);
@@ -120,7 +145,6 @@ public class AlquilerRestController {
 
         return ResponseEntity.ok("✔ Pasajero eliminado");
     }
-
    
 
     @DeleteMapping("/{id}")

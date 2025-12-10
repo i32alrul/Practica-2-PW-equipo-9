@@ -1,10 +1,11 @@
 package es.uco.pw.practica1.cliente.alquiler;
-/*package es.uco.pw.practica1.cliente;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Arrays;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import es.uco.pw.practica1.model.domain.alquiler.Alquiler;
@@ -16,7 +17,7 @@ public class EjemploPostAlquiler {
         RestTemplate rest = new RestTemplate();
         String baseURL = "http://localhost:8080";
         
-        LocalDate fechaInicio = LocalDate.of(2025, 12, 20);
+        LocalDate fechaInicio = LocalDate.of(2024, 12, 20);
         LocalDate fechaFin = LocalDate.of(2025, 12, 30);
         
         String fechaInicioStr = fechaInicio.toString();
@@ -49,33 +50,48 @@ public class EjemploPostAlquiler {
         }
 
         if (matriculaDisponible != null) {
-            System.out.println("Creando alquiler para la embarcación: " + matriculaDisponible);
+            System.out.println("\n--- Intentando crear alquiler ---");
             
+            // Creamos el objeto Alquiler con los datos básicos
+            // Constructor: DNI Socio, Matrícula, Inicio, Fin
             Alquiler nuevoAlquiler = new Alquiler(
-                "Carlos Jurado",
-                "24976016V",
+                "24976016V",        // DNI del Socio titular
                 matriculaDisponible,
                 fechaInicio,
-                fechaFin,
-                3
+                fechaFin
             );
 
-            try{
+            // IMPORTANTE: AÑADIMOS PASAJEROS PARA PROBAR LA VALIDACIÓN
+            List<String> listaPasajeros = new ArrayList<>();
+            listaPasajeros.add("DNI-PASA-1"); // Pasajero 1
+            listaPasajeros.add("DNI-PASA-2"); // Pasajero 2
+            // Descomenta la siguiente línea para FORZAR un error de aforo en barcos pequeños:
+            // listaPasajeros.add("DNI-PASA-3"); 
+
+            nuevoAlquiler.setPasajeros(listaPasajeros);
+            
+            System.out.println("Solicitando alquiler para " + (listaPasajeros.size() + 1) + " personas (1 Titular + " + listaPasajeros.size() + " Acompañantes).");
+
+            try {
                 ResponseEntity<Alquiler> respuestaPost = rest.postForEntity(
                     baseURL + "/api/alquileres",
                     nuevoAlquiler,
                     Alquiler.class
                 );
 
-                System.out.println("Alquiler creado con éxito.");
-                System.out.println("HTTP: " + respuestaPost.getStatusCode());
-                System.out.println("Respuesta:");
-                System.out.println(respuestaPost.getBody());
+                System.out.println("✅ Alquiler creado con éxito.");
+                System.out.println("HTTP Status: " + respuestaPost.getStatusCode());
+                System.out.println("Datos devueltos: " + respuestaPost.getBody());
+                
+            } catch (HttpClientErrorException e) {
+                // Aquí capturamos los errores 400 (Bad Request) o 409 (Conflict/Aforo)
+                System.err.println("\n❌ EL SERVIDOR RECHAZÓ EL ALQUILER:");
+                System.err.println("Código HTTP: " + e.getStatusCode());
+                System.err.println("Mensaje del Servidor: " + e.getResponseBodyAsString());
                 
             } catch (Exception e) {
-                System.err.println("Error realizando POST de Alquiler:");
-                System.err.println(e.getMessage());
+                System.err.println("Error general realizando POST de Alquiler: " + e.getMessage());
             }
         }
     }
-}*/
+}
