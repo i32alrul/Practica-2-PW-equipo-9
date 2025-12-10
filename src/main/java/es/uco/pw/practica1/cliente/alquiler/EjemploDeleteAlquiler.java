@@ -11,7 +11,7 @@ public class EjemploDeleteAlquiler {
         String base = "http://localhost:8080/api/alquileres";
 
         System.out.println("==== DELETE 1: Cancelar alquiler futuro ID 10===");
-        deleteAlquiler(rest, base, 10);
+        deleteAlquiler(rest, base, 16);
 
         System.out.println("\n==== DELETE 2: Borrar alquiler inexistente ====");
         deleteAlquiler(rest, base, 999);
