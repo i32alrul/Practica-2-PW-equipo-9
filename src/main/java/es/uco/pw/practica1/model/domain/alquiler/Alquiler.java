@@ -60,7 +60,7 @@ public class Alquiler {
     public void calcularPrecio() {
     if (fechaInicio != null && fechaFin != null) {
 
-        long dias = ChronoUnit.DAYS.between(fechaInicio, fechaFin);
+        long dias = ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1;
 
         if (dias <= 0) dias = 1; // seguridad
 

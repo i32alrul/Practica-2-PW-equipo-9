@@ -163,12 +163,12 @@ public class AlquilerRestController {
         return ResponseEntity.noContent().build();
     }
 
-
     // Endpoints adicionales 
     @GetMapping("/capacidad/{matricula}")
     public ResponseEntity<Integer> getCapacidad(@PathVariable String matricula) {
         int plazas = alquilerRepo.obtenerCapacidadBarco(matricula);
         return ResponseEntity.ok(plazas);
     }
+    
 }
 
