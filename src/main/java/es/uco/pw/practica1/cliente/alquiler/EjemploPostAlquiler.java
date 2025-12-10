@@ -61,14 +61,12 @@ public class EjemploPostAlquiler {
                 fechaFin
             );
 
-            // IMPORTANTE: AÑADIMOS PASAJEROS PARA PROBAR LA VALIDACIÓN
             List<String> listaPasajeros = new ArrayList<>();
             listaPasajeros.add("DNI-PASA-1"); // Pasajero 1
             listaPasajeros.add("DNI-PASA-2"); // Pasajero 2
-            // Descomenta la siguiente línea para FORZAR un error de aforo en barcos pequeños:
-            // listaPasajeros.add("DNI-PASA-3"); 
 
             nuevoAlquiler.setPasajeros(listaPasajeros);
+            
             
             System.out.println("Solicitando alquiler para " + (listaPasajeros.size() + 1) + " personas (1 Titular + " + listaPasajeros.size() + " Acompañantes).");
 
