@@ -252,4 +252,28 @@ public class AlquilerRepository extends AbstractRepository {
             return 0; 
         }
     }
+    public List<Alquiler> obtenerAlquileresFuturos(String fecha) {
+    try {
+        List<Alquiler> lista = jdbcTemplate.query(
+            sqlQueries.getProperty("listar-alquileres-futuros"),
+            new AlquilerRowMapper(),
+            java.sql.Date.valueOf(fecha)
+        );
+
+        // Cargar pasajeros para cada alquiler
+        String sqlPasajeros = sqlQueries.getProperty("listar-pasajeros");
+
+        for (Alquiler a : lista) {
+            List<String> pasajeros = jdbcTemplate.queryForList(sqlPasajeros, String.class, a.getId());
+            a.setPasajeros(pasajeros);
+        }
+
+        return lista;
+
+    } catch (DataAccessException e) {
+        return List.of();
+    }
+}
+
+
 }

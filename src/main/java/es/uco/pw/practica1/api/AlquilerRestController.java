@@ -170,5 +170,10 @@ public class AlquilerRestController {
         return ResponseEntity.ok(plazas);
     }
     
+    @GetMapping("/futuros/{fecha}")
+public ResponseEntity<List<Alquiler>> getFuturos(@PathVariable String fecha) {
+    return ResponseEntity.ok(alquilerRepo.obtenerAlquileresFuturos(fecha));
+}
+
 }
 
