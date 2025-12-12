@@ -22,7 +22,7 @@ public class EjemploPatchPatron {
         try {
             System.out.println("\n==== PATCH 1: Actualizar apellidos y expiración del título ====");
 
-            String dni = "15549751A"; // DNI de un patrón existente
+            String dni = "38449667S"; // DNI de un patrón existente
 
             // Creamos un objeto solo con los campos que queremos cambiar
             Patron cambios = new Patron();

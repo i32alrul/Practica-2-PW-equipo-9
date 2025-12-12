@@ -42,7 +42,7 @@ public class EjemploDeleteEmbarcacion {
             System.out.println("\n==== DELETE 3: Eliminar embarcación con alquileres/reservas ====");
 
             // Para que esta prueba funcione, la matrícula '9876-XYZ' debe tener un alquiler o reserva en la BD.
-            String matriculaVinculada = "3298VFG"; 
+            String matriculaVinculada = "4567UYT"; 
 
             rest.delete(baseURL + "/{matricula}", matriculaVinculada);
             System.out.println("Embarcación con matrícula " + matriculaVinculada + " eliminada con éxito (esto no debería pasar).");

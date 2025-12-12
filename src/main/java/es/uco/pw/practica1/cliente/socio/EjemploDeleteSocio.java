@@ -28,7 +28,7 @@ public class EjemploDeleteSocio {
         try {
             System.out.println("==== DELETE 2: Socio con inscripción activa ====");
 
-            String dni = "05319075A";   // este tiene inscripción familiar
+            String dni = "94059622H";   // este tiene inscripción familiar
 
             rest.delete(baseURL + "/{dni}", dni);
 

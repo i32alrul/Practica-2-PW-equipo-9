@@ -24,14 +24,17 @@ public class EjemploPatchAlquiler {
         // 0. ESTADO INICIAL
         mostrarEstadoActual(rest, baseURL, idAlquiler, "Estado Inicial");
 
+        //PATCH VINCULAR UN NUEVO SOCIO COMO PASAJERO AL ALQUILER
         // 1. AÑADIR PASAJERO
-        System.out.println("\n>>> Añadiendo pasajero: " + dniPasajero);
+        System.out.println("\n>>> PATCH 1: Añadiendo pasajero: " + dniPasajero);
         realizarPatch(rest, baseURL + "/" + idAlquiler + "/add/" + dniPasajero);
         
         mostrarEstadoActual(rest, baseURL, idAlquiler, "Después de añadir");
 
+        //PATCH DESVINCULAR UN NUEVO SOCIO COMO PASAJERO AL ALQUILER
+
         // 2. ELIMINAR PASAJERO
-        System.out.println("\n>>> Eliminando pasajero: " + dniPasajero);
+        System.out.println("\n>>> PATCH 2: Eliminando pasajero: " + dniPasajero);
         realizarPatch(rest, baseURL + "/" + idAlquiler + "/remove/" + dniPasajero);
         
         mostrarEstadoActual(rest, baseURL, idAlquiler, "Después de eliminar");

@@ -17,7 +17,7 @@ public class EjemploPostFamiliar {
         // ============================
         // 1️ DNI del titular EXISTENTE
         // ============================
-        String dniTitular = "05319075A";   
+        String dniTitular = "79839636N";   
 
         // ============================
         // 2️ Crear familiar nuevo

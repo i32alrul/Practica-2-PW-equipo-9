@@ -21,7 +21,7 @@ public class EjemploPatchSocio {
         try {
             System.out.println("==== PATCH 1: Actualizar dirección ====");
 
-            String dni = "24976016V"; // DNI existente en tu BD
+            String dni = "52398810A"; // DNI existente en tu BD
 
             Socio cambios = new Socio();
             cambios.setDireccion("Calle Nueva Actualizada 123");
@@ -45,7 +45,7 @@ public class EjemploPatchSocio {
         try {
             System.out.println("==== PATCH 2: Actualizar nombre + apellidos ====");
 
-            String dni = "24976016V";
+            String dni = "52398810A";
 
             Socio cambios = new Socio();
             cambios.setNombre("Pepe Modificado");
