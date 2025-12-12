@@ -1,47 +1,54 @@
 package es.uco.pw.practica1.cliente.reserva;
 
-import java.util.HashMap;
-import java.util.Map;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestTemplate;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.http.HttpRequest.BodyPublishers;
 
 public class EjemploPatchReserva {
 
     public static void main(String[] args) {
         
-        RestTemplate rest = new RestTemplate();
+        // 1. Configuración
         String base = "http://localhost:8080/api/reservas";
-
-        // ID de la reserva a modificar (Asegúrate de que existe, por ejemplo la 1)
-        int idReserva = 1;
+        int idReserva = 8; // <--- Asegúrate de que este es el ID que creaste con el POST
 
         System.out.println("==== PATCH: Modificando reserva ID " + idReserva + " ====");
 
-        // Preparamos los datos a cambiar (JSON parcial)
-        // Spring Boot convierte este Map automáticamente a JSON
-        Map<String, Object> cambios = new HashMap<>();
-        cambios.put("plazas", 10); // Cambiamos a 10 plazas
-        cambios.put("proposito", "Evento Actualizado desde Java");
+        // 2. Preparamos los datos (JSON) manualmente
+        // Queremos cambiar plazas a 10 y el propósito
+        String jsonBody = "{"
+                + "\"plazas\": 3,"
+                + "\"proposito\": \"Modificado con Cliente Java\""
+                + "}";
+
+        // 3. Creamos el cliente moderno (Soporta PATCH)
+        HttpClient client = HttpClient.newHttpClient();
 
         try {
-            // Hacemos la petición PATCH
-            // patchForObject(url, objeto_con_datos, clase_respuesta)
-            Object respuesta = rest.patchForObject(base + "/" + idReserva, cambios, Object.class);
-            
-            System.out.println("✔️ Reserva modificada correctamente.");
-            System.out.println("📄 Respuesta del servidor: " + respuesta);
+            // Construimos la petición PATCH
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(base + "/" + idReserva))
+                    .header("Content-Type", "application/json")
+                    .method("PATCH", BodyPublishers.ofString(jsonBody)) // Aquí usamos PATCH
+                    .build();
 
-        } 
-        catch (HttpClientErrorException.NotFound e) {
-            System.out.println("⚠️ No existe la reserva con ID " + idReserva);
-        }
-        catch (HttpClientErrorException.Conflict e) {
-            System.out.println("⛔ Error de conflicto (quizás falta capacidad en el barco o fecha no válida):");
-            System.out.println("   " + e.getResponseBodyAsString());
-        }
-        catch (Exception e) {
-            // Nota: El RestTemplate por defecto de Java a veces da error con PATCH ("Invalid HTTP method").
-            // Si te pasa eso, avísame y usamos una librería extra, pero en Spring Boot suele ir bien.
+            // 4. Enviamos la petición
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            // 5. Analizamos el resultado
+            System.out.println("Status Code: " + response.statusCode());
+
+            if (response.statusCode() == 200) {
+                System.out.println("✔️ Reserva modificada correctamente.");
+                System.out.println("📄 Respuesta del servidor: " + response.body());
+            } else {
+                System.out.println("❌ Error: " + response.statusCode());
+                System.out.println("   " + response.body());
+            }
+
+        } catch (Exception e) {
             System.out.println("❌ Error inesperado: " + e.getMessage());
         }
     }

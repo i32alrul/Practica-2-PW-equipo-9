@@ -16,7 +16,7 @@ public class EjemploPostReserva {
                 + "\"plazas\": 4,"
                 + "\"proposito\": \"Prueba Cliente Java\","
                 + "\"dniSocio\": \"49506203Z\","       
-                + "\"matriculaEmbarcacion\": \"1234FFF\"" 
+                + "\"matriculaEmbarcacion\": \"3298VFG\"" 
                 + "}";
 
         HttpClient client = HttpClient.newHttpClient();
