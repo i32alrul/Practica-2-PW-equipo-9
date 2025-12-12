@@ -21,11 +21,7 @@ public class EjemploPatchEmbarcacion {
         try {
             System.out.println("\n==== PATCH 1: Actualizar nombre y número de plazas ====");
 
-<<<<<<< HEAD
             String matricula = "4567UYT"; // Matrícula de una embarcación existente
-=======
-            String matricula = "0987ERT"; // Matrícula de una embarcación existente
->>>>>>> 7ced6d61cf0bb77cfa075acf50a75b6037cf6af8
 
             // Creamos un objeto solo con los campos que queremos cambiar
             Embarcacion cambios = new Embarcacion();
@@ -52,13 +48,8 @@ public class EjemploPatchEmbarcacion {
         try {
             System.out.println("\n==== PATCH 2: Asignar un patrón ====");
 
-<<<<<<< HEAD
             String matricula = "4567UYT"; // Misma matrícula
             String dniPatron = "14614836S"; // DNI de un patrón existente
-=======
-            String matricula = "0987ERT"; // Misma matrícula
-            String dniPatron = "38449667S"; // DNI de un patrón existente
->>>>>>> 7ced6d61cf0bb77cfa075acf50a75b6037cf6af8
 
             Embarcacion cambios = new Embarcacion();
             cambios.setPatron(dniPatron);
