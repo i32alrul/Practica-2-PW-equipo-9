@@ -21,7 +21,7 @@ public class EjemploPatchEmbarcacion {
         try {
             System.out.println("\n==== PATCH 1: Actualizar nombre y número de plazas ====");
 
-            String matricula = "9876-XYZ"; // Matrícula de una embarcación existente
+            String matricula = "0987ERT"; // Matrícula de una embarcación existente
 
             // Creamos un objeto solo con los campos que queremos cambiar
             Embarcacion cambios = new Embarcacion();
@@ -48,8 +48,8 @@ public class EjemploPatchEmbarcacion {
         try {
             System.out.println("\n==== PATCH 2: Asignar un patrón ====");
 
-            String matricula = "9876-XYZ"; // Misma matrícula
-            String dniPatron = "15549751A"; // DNI de un patrón existente
+            String matricula = "0987ERT"; // Misma matrícula
+            String dniPatron = "38449667S"; // DNI de un patrón existente
 
             Embarcacion cambios = new Embarcacion();
             cambios.setPatron(dniPatron);
@@ -87,7 +87,7 @@ public class EjemploPatchEmbarcacion {
         try {
             System.out.println("\n==== PATCH 4: Desvincular un patrón ====");
 
-            String matricula = "9876-XYZ"; // Matrícula de una embarcación con patrón
+            String matricula = "0987ERT"; // Matrícula de una embarcación con patrón
 
             // No se necesita cuerpo de petición, la acción está en la URL
             Embarcacion embarcacionActualizada = rest.patchForObject(
