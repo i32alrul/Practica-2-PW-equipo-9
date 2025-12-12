@@ -25,10 +25,13 @@ public class PatronRepository extends AbstractRepository {
     }
 
     public Patron obtenerPatronPorDni(String dni) {
-        try {
-            return jdbcTemplate.queryForObject(sqlQueries.getProperty("get-patron-by-dni"),
-                    new Object[]{dni}, (rs, n) -> mapPatron(rs));
-        } catch (Exception e) {
+    try {
+        return jdbcTemplate.queryForObject(
+            sqlQueries.getProperty("get-patron-by-dni"),
+            (rs, n) -> mapPatron(rs),
+            dni
+        );
+    } catch (Exception e) {
             return null;
         }
     }
@@ -46,8 +49,10 @@ public class PatronRepository extends AbstractRepository {
 
     public boolean existePatron(String dni) {
         Integer count = jdbcTemplate.queryForObject(
-                sqlQueries.getProperty("existe-patron"),
-                new Object[]{dni}, Integer.class);
+        sqlQueries.getProperty("existe-patron"),
+        Integer.class,
+        dni
+);
         return count != null && count > 0;
     }
 

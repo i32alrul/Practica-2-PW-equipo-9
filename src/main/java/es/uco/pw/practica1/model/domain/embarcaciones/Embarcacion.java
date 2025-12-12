@@ -6,8 +6,8 @@ public class Embarcacion {
     private String nombre;
     private TipoBarco tipo;
     private int dimensiones;
-    private int numPlazas; // <-- nombre JavaBean CORRECTO
-    private String patron; // puede ser null
+    private int numPlazas; 
+    private String patron; 
 
     public Embarcacion() {}
 

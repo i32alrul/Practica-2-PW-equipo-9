@@ -36,10 +36,7 @@ CREATE TABLE IF NOT EXISTS socio (
 -- =======================
 --  TABLA PATRON
 -- =======================
--- =======================
---  TABLA PATRON
---  Versión corregida: patrón independiente de socio
--- =======================
+
 CREATE TABLE IF NOT EXISTS patron (
     dni VARCHAR(64) PRIMARY KEY,
     nombre VARCHAR(64) NOT NULL,

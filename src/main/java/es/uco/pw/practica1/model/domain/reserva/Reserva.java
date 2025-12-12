@@ -47,7 +47,6 @@ public class Reserva {
     public double getPrecio() { return precio; }
     public void setPrecio(double precio) { this.precio = precio; }
 
-    // --- MÉTODO QUE FALTABA ---
     public void calcularPrecio() {
         // Regla de negocio: 40€ por persona para reservas de un día (actividades)
         this.precio = this.plazas * 40.0;
