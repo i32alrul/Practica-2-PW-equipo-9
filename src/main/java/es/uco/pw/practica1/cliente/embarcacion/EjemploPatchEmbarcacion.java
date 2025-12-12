@@ -96,11 +96,7 @@ public class EjemploPatchEmbarcacion {
         try {
             System.out.println("\n==== PATCH 4: Desvincular un patrón ====");
 
-<<<<<<< HEAD
             String matricula = "4567UYT"; // Matrícula de una embarcación con patrón
-=======
-            String matricula = "0987ERT"; // Matrícula de una embarcación con patrón
->>>>>>> 7ced6d61cf0bb77cfa075acf50a75b6037cf6af8
 
             // No se necesita cuerpo de petición, la acción está en la URL
             Embarcacion embarcacionActualizada = rest.patchForObject(
