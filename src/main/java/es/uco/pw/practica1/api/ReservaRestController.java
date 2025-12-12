@@ -56,13 +56,14 @@ public class ReservaRestController {
         }
     }
 
-    /**
+/**
      * 3. Obtener la lista de reservas futuras dada una fecha
      * Petición: GET /api/reservas/futuras?fecha=2025-10-01
      */
     @GetMapping("/futuras")
     public ResponseEntity<List<Reserva>> listarReservasFuturas(
-            @RequestParam("fechaReserva") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+            // CORRECCIÓN AQUÍ: Cambiamos "fechaReserva" por "fecha"
+            @RequestParam("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
         
         List<Reserva> reservas = reservaRepository.obtenerReservasFuturas(fecha);
         
