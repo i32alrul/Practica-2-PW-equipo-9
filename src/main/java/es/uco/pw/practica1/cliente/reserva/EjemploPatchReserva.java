@@ -12,7 +12,7 @@ public class EjemploPatchReserva {
         
         // 1. Configuración
         String base = "http://localhost:8080/api/reservas";
-        int idReserva = 8; // <--- Asegúrate de que este es el ID que creaste con el POST
+        int idReserva = 9; // <--- Asegúrate de que este es el ID que creaste con el POST
 
         System.out.println("==== PATCH: Modificando reserva ID " + idReserva + " ====");
 
