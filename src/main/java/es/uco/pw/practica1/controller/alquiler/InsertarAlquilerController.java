@@ -20,9 +20,9 @@ import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 public class InsertarAlquilerController {
 
     private final AlquilerRepository alquilerRepository;
-    private final PasajeroRepository pasajeroRepository;
+//    private final PasajeroRepository pasajeroRepository;
     private final SocioRepository socioRepository;
-    private final EmbarcacionRepository embarcacionRepository;
+//    private final EmbarcacionRepository embarcacionRepository;
 
     public InsertarAlquilerController(
             AlquilerRepository alquilerRepository,
@@ -31,9 +31,9 @@ public class InsertarAlquilerController {
             EmbarcacionRepository embarcacionRepository) {
 
         this.alquilerRepository = alquilerRepository;
-        this.pasajeroRepository = pasajeroRepository;
+//        this.pasajeroRepository = pasajeroRepository;
         this.socioRepository = socioRepository;
-        this.embarcacionRepository = embarcacionRepository;
+//        this.embarcacionRepository = embarcacionRepository;
     }
 
     // ===============================
