@@ -18,7 +18,7 @@ public class EjemploPostAlquiler {
         String baseURL = "http://localhost:8080";
         
         LocalDate fechaInicio = LocalDate.of(2030, 12, 10);
-        LocalDate fechaFin = LocalDate.of(2030, 12, 30);
+        LocalDate fechaFin = LocalDate.of(2031, 12, 30);
         
         String fechaInicioStr = fechaInicio.toString();
         String fechaFinStr = fechaFin.toString();

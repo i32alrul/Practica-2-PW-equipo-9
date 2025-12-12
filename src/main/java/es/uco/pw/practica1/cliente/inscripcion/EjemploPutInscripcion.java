@@ -16,7 +16,7 @@ public class EjemploPutInscripcion {
 
         System.out.println("\n==== PUT 1: Convertir a familiar ====");
         try {
-            rest.put(base + "/{id}/convertir-familiar", null, 20); // ejemplo
+            rest.put(base + "/{id}/convertir-familiar", null, 16); // ejemplo
             System.out.println("✔ Convertida correctamente");
         } catch (HttpClientErrorException e) {
             System.out.println("❌ " + e.getStatusCode() + ": " + e.getResponseBodyAsString());

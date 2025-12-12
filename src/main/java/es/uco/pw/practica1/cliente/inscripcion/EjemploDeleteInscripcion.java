@@ -11,9 +11,9 @@ public class EjemploDeleteInscripcion {
         String baseURL = "http://localhost:8080/api/inscripciones";
 
         // DELETE válida: borrar la inscripción cuyo titular es 24976016V
-        System.out.println("==== DELETE 1: Eliminar inscripción del titular 24976016V ====");
+        System.out.println("==== DELETE 1: Eliminar inscripción del titular 47759873M ====");
         try {
-            rest.delete(baseURL + "/{dniTitular}", "24976016V");
+            rest.delete(baseURL + "/{dniTitular}", "47759873M");
             System.out.println("✔️ Eliminada correctamente.");
         } catch (HttpClientErrorException e) {
             System.out.println("❌ " + e.getStatusCode() + " " + e.getResponseBodyAsString());

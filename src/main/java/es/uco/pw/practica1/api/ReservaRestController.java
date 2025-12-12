@@ -62,7 +62,7 @@ public class ReservaRestController {
      */
     @GetMapping("/futuras")
     public ResponseEntity<List<Reserva>> listarReservasFuturas(
-            @RequestParam("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+            @RequestParam("fechaReserva") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
         
         List<Reserva> reservas = reservaRepository.obtenerReservasFuturas(fecha);
         

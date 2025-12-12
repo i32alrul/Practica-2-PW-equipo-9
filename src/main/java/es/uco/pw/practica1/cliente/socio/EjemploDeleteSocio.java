@@ -14,7 +14,7 @@ public class EjemploDeleteSocio {
         try {
             System.out.println("==== DELETE 1: Socio sin inscripción ====");
 
-            String dni = "44444444Z";   // debe existir y tener idInscripcion = 0
+            String dni = "42024608C";   // debe existir y tener idInscripcion = 0
 
             rest.delete(baseURL + "/{dni}", dni);
             System.out.println("Socio eliminado con éxito.");

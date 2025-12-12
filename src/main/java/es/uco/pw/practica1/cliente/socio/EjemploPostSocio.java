@@ -33,10 +33,7 @@ public class EjemploPostSocio {
                     nuevo,
                     Socio.class
             );
-
-            System.out.println("Código HTTP: " + respuesta.getStatusCode());
-            System.out.println("Cuerpo:");
-            System.out.println(respuesta.getBody());
+        System.out.println("\n[OK] SOCIO CREADO CORRECTAMENTE (HTTP " + respuesta.getStatusCode() + ")");
 
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());

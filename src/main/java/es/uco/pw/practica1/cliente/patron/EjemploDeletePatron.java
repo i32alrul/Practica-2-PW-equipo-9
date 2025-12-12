@@ -15,7 +15,7 @@ public class EjemploDeletePatron {
             System.out.println("\n==== DELETE 1: Eliminar patrón sin embarcaciones ====");
 
             // Asegúrate de que este DNI exista y NO esté asignado a ninguna embarcación
-            String dniAEliminar = "11223344A"; 
+            String dniAEliminar = "15549751A"; 
 
             rest.delete(baseURL + "/{dni}", dniAEliminar);
             System.out.println("Patrón con DNI " + dniAEliminar + " eliminado con éxito.");
@@ -42,7 +42,7 @@ public class EjemploDeletePatron {
             System.out.println("\n==== DELETE 3: Eliminar patrón vinculado a una embarcación ====");
 
             // Asegúrate de que este DNI exista y SÍ esté asignado a una embarcación
-            String dniVinculado = "82401645M"; 
+            String dniVinculado = "38449667S"; 
 
             rest.delete(baseURL + "/{dni}", dniVinculado);
             System.out.println(" Patrón con DNI " + dniVinculado + " eliminado con éxito (esto no debería pasar).");
