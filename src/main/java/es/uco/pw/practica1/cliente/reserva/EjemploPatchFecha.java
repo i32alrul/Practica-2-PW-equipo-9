@@ -23,7 +23,7 @@ public class EjemploPatchFecha {
         
         // IMPORTANTE: Pon aquí el ID de una reserva que sepas que existe.
         // Ejemplo: Si creaste una para el 2026-02-02, usaremos su ID.
-        int idReserva = 9; 
+        int idReserva = 11; 
 
         // FECHA NUEVA: Debe ser POSTERIOR a la que tiene la reserva ahora mismo.
         // Si la original es 2026-02-02, probamos con 2026-03-01.
