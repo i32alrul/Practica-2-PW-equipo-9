@@ -117,32 +117,70 @@ public class InscripcionRestController {
     //  PATCH /api/inscripciones/{id}/add/{dni}
     @PatchMapping("/{id}/add/{dni}")
     public ResponseEntity<?> addFamiliar(@PathVariable int id, @PathVariable String dni) {
+
         Inscripcion insc = inscripcionRepo.getInscripcionById(id);
-        if (insc == null) return new ResponseEntity<>("Inscripción no encontrada", HttpStatus.NOT_FOUND);
-        if (insc.getTipo() != TipoInscripcion.FAMILIAR) return new ResponseEntity<>("No es una inscripción familiar", HttpStatus.CONFLICT);
+        if (insc == null)
+            return new ResponseEntity<>("Inscripción no encontrada", HttpStatus.NOT_FOUND);
+
+        if (insc.getTipo() != TipoInscripcion.FAMILIAR)
+            return new ResponseEntity<>("No es una inscripción familiar", HttpStatus.CONFLICT);
 
         Socio socio = socioRepo.obtenerSocioPorDni(dni);
-        if (socio == null) return new ResponseEntity<>("El socio no existe", HttpStatus.NOT_FOUND);
-        if (socio.getIdInscripcion() != 0) return new ResponseEntity<>("El socio ya pertenece a una inscripción", HttpStatus.CONFLICT);
+        if (socio == null)
+            return new ResponseEntity<>("El socio no existe", HttpStatus.NOT_FOUND);
 
+        if (socio.getIdInscripcion() != 0)
+            return new ResponseEntity<>("El socio ya pertenece a una inscripción", HttpStatus.CONFLICT);
+
+        //  Vincular socio
         socioRepo.actualizarIdInscripcionPorDni(dni, id);
-        return new ResponseEntity<>(insc, HttpStatus.OK);
+
+        //  Recargar inscripción ya con familiares
+        Inscripcion actualizada = inscripcionRepo.getInscripcionById(id);
+
+        //  Recalcular cuota
+        actualizada.recalcularCuota();
+
+        //  Guardar cuota
+        inscripcionRepo.updateInscripcion(actualizada);
+
+        return new ResponseEntity<>(actualizada, HttpStatus.OK);
     }
 
-    //  PATCH /api/inscripciones/{id}/remove/{dni}
-    @PatchMapping("/{id}/remove/{dni}")
+
+        //  PATCH /api/inscripciones/{id}/remove/{dni}
+        @PatchMapping("/{id}/remove/{dni}")
     public ResponseEntity<?> removeFamiliar(@PathVariable int id, @PathVariable String dni) {
+
         Inscripcion insc = inscripcionRepo.getInscripcionById(id);
-        if (insc == null) return new ResponseEntity<>("Inscripción no encontrada", HttpStatus.NOT_FOUND);
-        if (insc.getTipo() != TipoInscripcion.FAMILIAR) return new ResponseEntity<>("No es una inscripción familiar", HttpStatus.CONFLICT);
+        if (insc == null)
+            return new ResponseEntity<>("Inscripción no encontrada", HttpStatus.NOT_FOUND);
+
+        if (insc.getTipo() != TipoInscripcion.FAMILIAR)
+            return new ResponseEntity<>("No es una inscripción familiar", HttpStatus.CONFLICT);
 
         Socio socio = socioRepo.obtenerSocioPorDni(dni);
-        if (socio == null) return new ResponseEntity<>("Socio no encontrado", HttpStatus.NOT_FOUND);
-        if (socio.getIdInscripcion() != id) return new ResponseEntity<>("Ese socio no pertenece a la inscripción", HttpStatus.CONFLICT);
+        if (socio == null)
+            return new ResponseEntity<>("Socio no encontrado", HttpStatus.NOT_FOUND);
 
+        if (socio.getIdInscripcion() != id)
+            return new ResponseEntity<>("Ese socio no pertenece a la inscripción", HttpStatus.CONFLICT);
+
+        //  Desvincular socio
         socioRepo.actualizarIdInscripcionPorDni(dni, 0);
-        return new ResponseEntity<>(insc, HttpStatus.OK);
+
+        //  Recargar inscripción
+        Inscripcion actualizada = inscripcionRepo.getInscripcionById(id);
+
+        //  Recalcular cuota
+        actualizada.recalcularCuota();
+
+        //  Guardar
+        inscripcionRepo.updateInscripcion(actualizada);
+
+        return new ResponseEntity<>(actualizada, HttpStatus.OK);
     }
+
 
     // DELETE /api/inscripciones/{dniTitular}
     @DeleteMapping("/{dniTitular}")

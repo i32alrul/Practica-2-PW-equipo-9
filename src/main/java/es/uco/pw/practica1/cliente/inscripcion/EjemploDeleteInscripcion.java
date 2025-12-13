@@ -10,10 +10,10 @@ public class EjemploDeleteInscripcion {
         RestTemplate rest = new RestTemplate();
         String baseURL = "http://localhost:8080/api/inscripciones";
 
-        // DELETE válida: borrar la inscripción cuyo titular es 24976016V
-        System.out.println("==== DELETE 1: Eliminar inscripción del titular 47759873M ====");
+        // DELETE válida: borrar la inscripción cuyo titular es 46870613V
+        System.out.println("==== DELETE 1: Eliminar inscripción del titular 46870613V ====");
         try {
-            rest.delete(baseURL + "/{dniTitular}", "47759873M");
+            rest.delete(baseURL + "/{dniTitular}", "46870613V");
             System.out.println("✔️ Eliminada correctamente.");
         } catch (HttpClientErrorException e) {
             System.out.println("❌ " + e.getStatusCode() + " " + e.getResponseBodyAsString());

@@ -13,7 +13,7 @@ public class EjemploPostInscripcionIndividual {
         String baseURL = "http://localhost:8080/api/inscripciones";
 
         // DNI del socio existente sin inscripción
-        String dniTitular = "76382915W"; // <-- CAMBIA ESTO por un DNI válido
+        String dniTitular = "99661192F"; // <-- CAMBIAR ESTO por un DNI válido
 
         try {
             ResponseEntity<Inscripcion> respuesta = rest.postForEntity(

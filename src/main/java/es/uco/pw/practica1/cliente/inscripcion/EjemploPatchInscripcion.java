@@ -13,8 +13,8 @@ public class EjemploPatchInscripcion {
         rest.setRequestFactory(new HttpComponentsClientHttpRequestFactory());
         String base = "http://localhost:8080/api/inscripciones";
 
-        int idInsc = 16; // Inscripción FAMILIAR válida
-        String dniFamiliar = "42024608C"; // ESTE tiene idInscripcion = 0
+        int idInsc = 20; // Inscripción FAMILIAR válida
+        String dniFamiliar = "40579204M"; // ESTE tiene idInscripcion = 0
 
         System.out.println("\n==== PATCH 1: Añadir familiar ====");
         try {

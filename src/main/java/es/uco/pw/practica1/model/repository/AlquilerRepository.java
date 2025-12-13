@@ -41,10 +41,26 @@ public class AlquilerRepository extends AbstractRepository {
     // --- MÉTODOS DE LECTURA ---
 
     public List<Alquiler> obtenerAlquileres() {
-        try {
-            return jdbcTemplate.query(sqlQueries.getProperty("listar-alquileres"), new AlquilerRowMapper());
-        } catch (DataAccessException e) { return List.of(); }
+    try {
+        List<Alquiler> lista = jdbcTemplate.query(
+            sqlQueries.getProperty("listar-alquileres"),
+            new AlquilerRowMapper()
+        );
+
+        String sqlPasajeros = sqlQueries.getProperty("listar-pasajeros");
+
+        for (Alquiler a : lista) {
+            List<String> pasajeros =
+                jdbcTemplate.queryForList(sqlPasajeros, String.class, a.getId());
+            a.setPasajeros(pasajeros);
+        }
+
+        return lista;
+
+    } catch (DataAccessException e) {
+        return List.of();
     }
+}
 
     public Alquiler obtenerAlquilerPorId(int id) {
         try {
