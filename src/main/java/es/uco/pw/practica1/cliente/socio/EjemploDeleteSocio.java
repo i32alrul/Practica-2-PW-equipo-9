@@ -3,8 +3,23 @@ package es.uco.pw.practica1.cliente.socio;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+/**
+ * Cliente de ejemplo para demostrar cómo eliminar un socio a través de la API REST.
+ * <p>
+ * Se realizan pruebas para tres escenarios:
+ * <ol>
+ *     <li>Eliminar un socio que existe y no tiene inscripción.</li>
+ *     <li>Intentar eliminar un socio con una inscripción activa (esperando un conflicto).</li>
+ *     <li>Intentar eliminar un socio que no existe.</li>
+ * </ol>
+ * </p>
+ */
 public class EjemploDeleteSocio {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();

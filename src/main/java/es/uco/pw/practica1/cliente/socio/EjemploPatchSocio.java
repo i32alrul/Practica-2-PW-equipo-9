@@ -8,8 +8,24 @@ import es.uco.pw.practica1.model.domain.socio.Socio;
 
 //import java.time.LocalDate;
 
+/**
+ * Cliente de ejemplo para demostrar cómo modificar un socio existente
+ * utilizando peticiones PATCH a través de la API REST.
+ * <p>
+ * Este cliente realiza las siguientes acciones de ejemplo:
+ * <ol>
+ *     <li>Actualiza la dirección de un socio.</li>
+ *     <li>Actualiza el nombre y los apellidos del mismo socio.</li>
+ *     <li>Intenta actualizar un socio que no existe.</li>
+ * </ol>
+ * </p>
+ */
 public class EjemploPatchSocio {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();

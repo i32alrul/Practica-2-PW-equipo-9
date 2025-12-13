@@ -3,6 +3,7 @@ package es.uco.pw.practica1.model.repository;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
@@ -22,13 +23,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 public abstract class AbstractRepository {
 
-    /** Plantilla JDBC utilizada para ejecutar consultas SQL. */
+    /** Plantilla JDBC para la interacción con la base de datos. */
     protected JdbcTemplate jdbcTemplate;
 
     /** Propiedades que almacenan las consultas SQL cargadas desde un archivo. */
     protected Properties sqlQueries;
 
-    /** Nombre del archivo .properties que contiene las consultas SQL. */
+    /** Nombre del archivo de propiedades que contiene las consultas SQL. */
     protected String sqlQueriesFileName;
 
     /**

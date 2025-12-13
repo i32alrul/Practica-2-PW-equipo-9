@@ -5,33 +5,41 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.http.HttpStatus;
 
 import es.uco.pw.practica1.model.domain.reserva.Reserva;
 import es.uco.pw.practica1.model.repository.ReservaRepository;
 //import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
 
+/**
+ * Controlador REST para gestionar las operaciones de las reservas.
+ * Proporciona endpoints para obtener, crear, modificar y cancelar reservas,
+ * aplicando las reglas de negocio correspondientes.
+ */
 @RestController
 @RequestMapping("/api/reservas")
 public class ReservaRestController {
 
+    /** Repositorio para la gestión de datos de reservas. */
     @Autowired
     private ReservaRepository reservaRepository;
 
+    /** Repositorio para la gestión de datos de embarcaciones. */
     @Autowired
     private es.uco.pw.practica1.model.repository.EmbarcacionRepository embarcacionRepository;
 
     /**
-     * 1. Obtener la lista completa de reservas
-     * Petición: GET /api/reservas
+     * Obtiene la lista completa de todas las reservas.
+     *
+     * @return Una ResponseEntity con la lista de reservas, o 204 (No Content) si está vacía.
      */
     @GetMapping
     public ResponseEntity<List<Reserva>> listarReservas() {
@@ -43,8 +51,10 @@ public class ReservaRestController {
     }
 
     /**
-     * 2. Obtener la información concreta de una reserva dado su identificador
-     * Petición: GET /api/reservas/{id}
+     * Obtiene una reserva específica por su ID.
+     *
+     * @param id El ID de la reserva a buscar.
+     * @return Una ResponseEntity con la reserva encontrada y estado 200 (OK), o 404 (Not Found) si no existe.
      */
     @GetMapping("/{id}")
     public ResponseEntity<Reserva> obtenerReservaPorId(@PathVariable int id) {
@@ -57,8 +67,10 @@ public class ReservaRestController {
     }
 
 /**
-     * 3. Obtener la lista de reservas futuras dada una fecha
-     * Petición: GET /api/reservas/futuras?fecha=2025-10-01
+     * Obtiene la lista de reservas futuras a partir de una fecha dada.
+     *
+     * @param fecha La fecha de referencia en formato "YYYY-MM-DD".
+     * @return Una ResponseEntity con la lista de reservas futuras, o 204 (No Content) si no hay.
      */
     @GetMapping("/futuras")
     public ResponseEntity<List<Reserva>> listarReservasFuturas(
@@ -73,9 +85,12 @@ public class ReservaRestController {
         return ResponseEntity.ok(reservas);
     }
     /**
-     * SEMANA 2 - Cancelar reserva.
-     * Requisito: Cancelar una reserva de actividad que aún no se haya realizado.
-     * Endpoint: DELETE /api/reservas/{id}
+     * Cancela (elimina) una reserva.
+     * <p>
+     * Solo se pueden cancelar reservas cuya fecha sea posterior al día siguiente de hoy.
+     * </p>
+     * @param id El ID de la reserva a cancelar.
+     * @return Una ResponseEntity con estado 204 (No Content) si se cancela, o un error si no se encuentra o no cumple la condición.
      */
     @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
     public ResponseEntity<Void> cancelarReserva(@org.springframework.web.bind.annotation.PathVariable int id) {
@@ -105,9 +120,13 @@ public class ReservaRestController {
     }
 
     /**
-     * 4. Crear una reserva (SEMANA 1 - POST).
-     * Requisito: Crear una reserva indicando propósito, socio, fecha y plazas.
-     * Validaciones: La reserva solo se guarda si hay patrón asociado, fecha disponible y capacidad suficiente.
+     * Crea una nueva reserva.
+     * <p>
+     * Valida que la embarcación exista, tenga patrón, capacidad suficiente y esté
+     * disponible en la fecha solicitada.
+     * </p>
+     * @param nuevaReserva El objeto Reserva a crear.
+     * @return Una ResponseEntity con la reserva creada y estado 201 (Created), o un error si falla alguna validación.
      */
     @PostMapping
     public ResponseEntity<?> crearReserva(@RequestBody Reserva nuevaReserva) {
@@ -155,11 +174,14 @@ public class ReservaRestController {
     }
 
     /**
-     * 5. Modificar Reserva (SEMANA 2 - PATCH).
-     * Requisitos: 
-     * - Fecha: Solo posterior y si hay disponibilidad.
-     * - Plazas: Solo si no excede capacidad.
-     * - Descripción: Libre modificación.
+     * Modifica parcialmente una reserva existente.
+     * <p>
+     * Permite cambiar la fecha, las plazas o el propósito, aplicando las
+     * reglas de negocio correspondientes a cada campo.
+     * </p>
+     * @param id El ID de la reserva a modificar.
+     * @param cambios Un objeto Reserva con los campos a modificar.
+     * @return Una ResponseEntity con la reserva actualizada y estado 200 (OK), o un error si falla alguna validación.
      */
     @org.springframework.web.bind.annotation.PatchMapping("/{id}")
     public ResponseEntity<?> modificarReserva(@PathVariable int id, @RequestBody Reserva cambios) {

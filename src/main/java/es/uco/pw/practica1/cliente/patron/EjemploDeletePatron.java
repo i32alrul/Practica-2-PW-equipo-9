@@ -3,8 +3,23 @@ package es.uco.pw.practica1.cliente.patron;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+/**
+ * Cliente de ejemplo para demostrar cómo eliminar un patrón a través de la API REST.
+ * <p>
+ * Se realizan pruebas para tres escenarios:
+ * <ol>
+ *     <li>Eliminar un patrón que existe y no tiene embarcaciones asignadas.</li>
+ *     <li>Intentar eliminar un patrón con un DNI que no existe.</li>
+ *     <li>Intentar eliminar un patrón que está vinculado a una embarcación (conflicto).</li>
+ * </ol>
+ * </p>
+ */
 public class EjemploDeletePatron {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();

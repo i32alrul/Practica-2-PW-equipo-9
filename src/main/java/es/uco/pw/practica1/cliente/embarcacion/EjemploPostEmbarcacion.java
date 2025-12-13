@@ -7,8 +7,16 @@ import org.springframework.web.client.RestTemplate;
 import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
 import es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco;
 
+/**
+ * Cliente de ejemplo para demostrar cómo crear una nueva embarcación
+ * a través de una petición POST a la API REST.
+ */
 public class EjemploPostEmbarcacion {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();

@@ -15,15 +15,31 @@ import org.springframework.stereotype.Repository;
 import es.uco.pw.practica1.model.domain.alquiler.Alquiler;
 import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
 import es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco; // Asegúrate de tener este Enum
-
+/**
+ * Repositorio para gestionar la persistencia de los alquileres de embarcaciones.
+ * <p>
+ * Proporciona métodos para crear, leer, actualizar y eliminar alquileres,
+ * así como funcionalidades para buscar embarcaciones disponibles y validar
+ * la capacidad de las mismas.
+ * </p>
+ */
 @Repository
 public class AlquilerRepository extends AbstractRepository {
 
+    /**
+     * Constructor que inicializa el repositorio con la plantilla JDBC
+     * y carga las consultas SQL desde el archivo de propiedades.
+     *
+     * @param jdbcTemplate La plantilla JDBC para la interacción con la base de datos.
+     */
     public AlquilerRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
         setSQLQueriesFileName("db/sql.properties");
     }
 
+    /**
+     * Mapea una fila del {@link ResultSet} a un objeto {@link Alquiler}.
+     */
     private static class AlquilerRowMapper implements RowMapper<Alquiler> {
         @Override
         public Alquiler mapRow(ResultSet rs, int rowNum) throws SQLException {
@@ -40,6 +56,11 @@ public class AlquilerRepository extends AbstractRepository {
 
     // --- MÉTODOS DE LECTURA ---
 
+    /**
+     * Obtiene la lista completa de todos los alquileres, incluyendo sus pasajeros.
+     *
+     * @return Una lista de objetos {@link Alquiler}. Devuelve una lista vacía si ocurre un error.
+     */
     public List<Alquiler> obtenerAlquileres() {
     try {
         List<Alquiler> lista = jdbcTemplate.query(
@@ -62,6 +83,12 @@ public class AlquilerRepository extends AbstractRepository {
     }
 }
 
+    /**
+     * Obtiene un alquiler específico por su ID, incluyendo sus pasajeros.
+     *
+     * @param id El ID del alquiler a buscar.
+     * @return El objeto {@link Alquiler} si se encuentra, o {@code null} en caso contrario.
+     */
     public Alquiler obtenerAlquilerPorId(int id) {
         try {
             // 1. Recuperamos los datos de la tabla ALQUILER
@@ -87,6 +114,12 @@ public class AlquilerRepository extends AbstractRepository {
         }
     }
 
+    /**
+     * Obtiene una lista de alquileres que finalizan en una fecha específica.
+     *
+     * @param fechaFin La fecha de finalización en formato "YYYY-MM-DD".
+     * @return Una lista de objetos {@link Alquiler}.
+     */
     public List<Alquiler> obtenerAlquileresPorFechaFin(String fechaFin) {
         try {
             return jdbcTemplate.query(
@@ -102,6 +135,16 @@ public class AlquilerRepository extends AbstractRepository {
     //  MÉTODO ADD ALQUILER MODIFICADO
     // ==========================================
     
+    /**
+     * Añade un nuevo alquiler a la base de datos.
+     * <p>
+     * Antes de insertar, valida que el número total de personas (socio + pasajeros)
+     * no exceda la capacidad de la embarcación. Si la inserción del alquiler es exitosa,
+     * guarda también la lista de pasajeros asociados.
+     * </p>
+     * @param alquiler El objeto {@link Alquiler} a insertar.
+     * @return {@code true} si el alquiler y los pasajeros se guardaron correctamente, {@code false} en caso contrario.
+     */
     public boolean addAlquiler(Alquiler alquiler) {
         // 1. Calcular total de personas (Socio titular + lista de pasajeros)
         int totalPersonas = 1; // Contamos al socio titular
@@ -141,14 +184,25 @@ public class AlquilerRepository extends AbstractRepository {
         }
     }
 
+    /**
+     * Elimina un alquiler de la base de datos por su ID.
+     *
+     * @param id El ID del alquiler a eliminar.
+     * @return {@code true} si se eliminó correctamente, {@code false} en caso contrario.
+     */
     public boolean deleteAlquiler(int id) {
         try {
             return jdbcTemplate.update(sqlQueries.getProperty("delete-alquiler"), id) > 0;
         } catch (DataAccessException e) { return false; }
     }
 
-    // --- MÉTODOS AUXILIARES (Buscar Barcos Disponibles) ---
-
+    /**
+     * Busca embarcaciones que no tienen alquileres que se solapen con un rango de fechas dado.
+     *
+     * @param inicio La fecha de inicio del rango en formato "YYYY-MM-DD".
+     * @param fin La fecha de fin del rango en formato "YYYY-MM-DD".
+     * @return Una lista de {@link Embarcacion} disponibles.
+     */
     public List<Embarcacion> buscarDisponibles(String inicio, String fin) {
         try {
             String query = sqlQueries.getProperty("buscar-embarcaciones-disponibles-por-fechas");
@@ -176,6 +230,15 @@ public class AlquilerRepository extends AbstractRepository {
             }, Date.valueOf(fin), Date.valueOf(inicio)); // SQL: fin > ? AND inicio < ?
         } catch (DataAccessException e) { return List.of(); }
     }
+
+    /**
+     * Comprueba si una embarcación específica ya está ocupada (alquilada) en un rango de fechas.
+     *
+     * @param matricula La matrícula de la embarcación.
+     * @param inicio La fecha de inicio del rango.
+     * @param fin La fecha de fin del rango.
+     * @return {@code true} si la embarcación está ocupada, {@code false} en caso contrario.
+     */
     public boolean embarcacionOcupadaEnFechas(String matricula, LocalDate inicio, LocalDate fin) {
         try {
             Integer count = jdbcTemplate.queryForObject(
@@ -192,6 +255,13 @@ public class AlquilerRepository extends AbstractRepository {
             return false;
         }
     }
+
+    /**
+     * Obtiene el ID del último alquiler insertado en la base de datos.
+     * <p>Este método es una solución para bases de datos que no devuelven el ID autogenerado
+     * fácilmente tras una inserción, como HSQLDB en ciertas configuraciones.</p>
+     * @return El ID más alto de la tabla 'alquiler', o 0 si no hay alquileres o ocurre un error.
+     */
     public int obtenerUltimoIdInsertado() {
         try {
             // Opción segura: Buscar el ID más alto
@@ -209,6 +279,10 @@ public class AlquilerRepository extends AbstractRepository {
 
     /**
      * Valida si el número total de personas cabe en la embarcación.
+     *
+     * @param matricula La matrícula de la embarcación a comprobar.
+     * @param totalPersonas El número total de personas (socio + pasajeros).
+     * @return {@code true} si la capacidad es suficiente, {@code false} en caso contrario.
      */
     public boolean validarCapacidadEmbarcacion(String matricula, int totalPersonas) {
         try {
@@ -228,7 +302,11 @@ public class AlquilerRepository extends AbstractRepository {
     }
 
     /**
-     * Guarda la lista de pasajeros en la tabla 'pasajeros'
+     * Guarda la lista de DNIs de los pasajeros en la tabla 'pasajeros', asociándolos a un alquiler.
+     * <p>Este método realiza inserciones individuales y captura errores si un DNI de pasajero
+     * no existe como socio, permitiendo que el resto de pasajeros se inserte.</p>
+     * @param idAlquiler El ID del alquiler al que se asocian los pasajeros.
+     * @param dnisPasajeros La lista de DNIs de los pasajeros.
      */
     private void guardarPasajeros(int idAlquiler, List<String> dnisPasajeros) {
         String sqlInsert = sqlQueries.getProperty("insert-pasajero");
@@ -245,6 +323,13 @@ public class AlquilerRepository extends AbstractRepository {
     // ==========================================
     //  MÉTODO PARA ACTUALIZAR PRECIO
     // ==========================================
+    /**
+     * Actualiza el precio de un alquiler existente.
+     *
+     * @param id El ID del alquiler a actualizar.
+     * @param nuevoPrecio El nuevo precio a establecer.
+     * @return {@code true} si la actualización fue exitosa, {@code false} en caso contrario.
+     */
     public boolean actualizarPrecioAlquiler(int id, double nuevoPrecio) {
         try {
             // Busca la query 'update-alquiler-precio' en sql.properties
@@ -259,7 +344,12 @@ public class AlquilerRepository extends AbstractRepository {
         }
     }
 
-    // Método para obtener plazas de una matrícula
+    /**
+     * Obtiene el número de plazas (capacidad) de una embarcación específica.
+     *
+     * @param matricula La matrícula de la embarcación.
+     * @return El número de plazas, o 0 si la embarcación no se encuentra o hay un error.
+     */
     public int obtenerCapacidadBarco(String matricula) {
         try {
             String sql = sqlQueries.getProperty("obtener-plazas-embarcacion");
@@ -268,6 +358,13 @@ public class AlquilerRepository extends AbstractRepository {
             return 0; 
         }
     }
+
+    /**
+     * Obtiene una lista de alquileres cuya fecha de inicio es posterior o igual a la fecha dada.
+     *
+     * @param fecha La fecha de referencia en formato "YYYY-MM-DD".
+     * @return Una lista de {@link Alquiler} futuros, incluyendo sus pasajeros.
+     */
     public List<Alquiler> obtenerAlquileresFuturos(String fecha) {
     try {
         List<Alquiler> lista = jdbcTemplate.query(

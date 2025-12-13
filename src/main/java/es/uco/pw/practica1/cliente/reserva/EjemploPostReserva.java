@@ -5,8 +5,16 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
+/**
+ * Cliente de ejemplo para demostrar cómo crear una nueva reserva
+ * a través de una petición POST a la API REST, utilizando el cliente HTTP de Java 11.
+ */
 public class EjemploPostReserva {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
         System.out.println("🚢 CLIENTE: Probando POST Reserva...");
 

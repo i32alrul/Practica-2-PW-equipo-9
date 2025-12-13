@@ -4,8 +4,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
-import org.springframework.dao.EmptyResultDataAccessException;
+
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -19,6 +20,12 @@ import es.uco.pw.practica1.model.domain.reserva.Reserva;
 @Repository
 public class ReservaRepository extends AbstractRepository {
 
+    /**
+     * Constructor que inicializa el repositorio con la plantilla JDBC
+     * y carga las consultas SQL desde el archivo de propiedades.
+     *
+     * @param jdbcTemplate La plantilla JDBC para la interacción con la base de datos.
+     */
     public ReservaRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
         setSQLQueriesFileName("db/sql.properties");

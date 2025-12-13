@@ -1,17 +1,29 @@
 package es.uco.pw.practica1.api;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import es.uco.pw.practica1.model.domain.inscripcion.Inscripcion;
 import es.uco.pw.practica1.model.domain.inscripcion.TipoInscripcion;
 import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.repository.InscripcionRepository;
 import es.uco.pw.practica1.model.repository.SocioRepository;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-
+/**
+ * Controlador REST para gestionar las operaciones de las inscripciones.
+ * Proporciona endpoints para obtener, crear, modificar y eliminar inscripciones,
+ * así como para gestionar los familiares asociados.
+ */
 @RestController
 @RequestMapping(path="/api/inscripciones", produces="application/json")
 public class InscripcionRestController {
@@ -19,6 +31,12 @@ public class InscripcionRestController {
     private final InscripcionRepository inscripcionRepo;
     private final SocioRepository socioRepo;
 
+    /**
+     * Constructor que inyecta las dependencias de los repositorios.
+     *
+     * @param inscripcionRepo Repositorio para la gestión de inscripciones.
+     * @param socioRepo Repositorio para la gestión de socios.
+     */
     public InscripcionRestController(InscripcionRepository inscripcionRepo, SocioRepository socioRepo) {
         this.inscripcionRepo = inscripcionRepo;
         this.socioRepo = socioRepo;
@@ -27,14 +45,22 @@ public class InscripcionRestController {
         this.socioRepo.setSQLQueriesFileName("db/sql.properties");
     }
 
-    //  GET /api/inscripciones
+    /**
+     * Obtiene la lista completa de todas las inscripciones.
+     *
+     * @return Una ResponseEntity con la lista de inscripciones y estado 200 (OK).
+     */
     @GetMapping
     public ResponseEntity<List<Inscripcion>> getAllInscripciones() {
         List<Inscripcion> lista = inscripcionRepo.obtenerInscripciones();
         return new ResponseEntity<>(lista, HttpStatus.OK);
     }
 
-    //  GET /api/inscripciones/individual
+    /**
+     * Obtiene todas las inscripciones de tipo INDIVIDUAL.
+     *
+     * @return Una ResponseEntity con la lista de inscripciones individuales y estado 200 (OK).
+     */
     @GetMapping("/individual")
     public ResponseEntity<List<Inscripcion>> getIndividuales() {
         List<Inscripcion> lista = inscripcionRepo.obtenerInscripciones()
@@ -44,7 +70,11 @@ public class InscripcionRestController {
         return new ResponseEntity<>(lista, HttpStatus.OK);
     }
 
-    //  GET /api/inscripciones/familiar
+    /**
+     * Obtiene todas las inscripciones de tipo FAMILIAR.
+     *
+     * @return Una ResponseEntity con la lista de inscripciones familiares y estado 200 (OK).
+     */
     @GetMapping("/familiar")
     public ResponseEntity<List<Inscripcion>> getFamiliares() {
         List<Inscripcion> lista = inscripcionRepo.obtenerInscripciones()
@@ -54,7 +84,12 @@ public class InscripcionRestController {
         return new ResponseEntity<>(lista, HttpStatus.OK);
     }
 
-    //  GET /api/inscripciones/titular/{dni}
+    /**
+     * Obtiene una inscripción buscando por el DNI de su titular.
+     *
+     * @param dni El DNI del socio titular.
+     * @return Una ResponseEntity con la inscripción encontrada y estado 200 (OK), o 404 (Not Found) si no existe.
+     */
     @GetMapping("/titular/{dni}")
     public ResponseEntity<Inscripcion> getInscripcionByDniTitular(@PathVariable String dni) {
         List<Inscripcion> todas = inscripcionRepo.obtenerInscripciones();
@@ -70,7 +105,12 @@ public class InscripcionRestController {
         return new ResponseEntity<>(encontrada, HttpStatus.OK);
     }
 
-    //  POST /individual/{dniTitular}
+    /**
+     * Crea una nueva inscripción de tipo INDIVIDUAL para un socio existente.
+     *
+     * @param dniTitular El DNI del socio que será el titular.
+     * @return Una ResponseEntity con la inscripción creada y estado 201 (Created), o un error si el socio no existe o ya tiene inscripción.
+     */
     @PostMapping(path="/individual/{dniTitular}")
     public ResponseEntity<?> crearInscripcionIndividual(@PathVariable String dniTitular) {
         Socio titular = socioRepo.obtenerSocioPorDni(dniTitular);
@@ -85,7 +125,12 @@ public class InscripcionRestController {
         return new ResponseEntity<>(nueva, HttpStatus.CREATED);
     }
 
-    //  POST /familiar/{dniTitular}
+    /**
+     * Crea una nueva inscripción de tipo FAMILIAR para un socio existente.
+     *
+     * @param dniTitular El DNI del socio que será el titular.
+     * @return Una ResponseEntity con la inscripción creada y estado 201 (Created), o un error si el socio no existe o ya tiene inscripción.
+     */
     @PostMapping(path="/familiar/{dniTitular}")
     public ResponseEntity<?> crearInscripcionFamiliar(@PathVariable String dniTitular) {
         Socio titular = socioRepo.obtenerSocioPorDni(dniTitular);
@@ -100,7 +145,12 @@ public class InscripcionRestController {
         return new ResponseEntity<>(nueva, HttpStatus.CREATED);
     }
 
-    //  PUT /api/inscripciones/{id}/convertir-familiar
+    /**
+     * Convierte una inscripción de tipo INDIVIDUAL a FAMILIAR.
+     *
+     * @param id El ID de la inscripción a convertir.
+     * @return Una ResponseEntity con la inscripción actualizada y estado 200 (OK), o un error si no se encuentra o no es individual.
+     */
     @PutMapping("/{id}/convertir-familiar")
     public ResponseEntity<?> convertirInscripcionFamiliar(@PathVariable int id) {
         Inscripcion inscripcion = inscripcionRepo.getInscripcionById(id);
@@ -114,7 +164,13 @@ public class InscripcionRestController {
                   : new ResponseEntity<>("Error actualizando inscripción", HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    //  PATCH /api/inscripciones/{id}/add/{dni}
+    /**
+     * Añade un socio como familiar a una inscripción de tipo FAMILIAR.
+     *
+     * @param id El ID de la inscripción familiar.
+     * @param dni El DNI del socio a añadir.
+     * @return Una ResponseEntity con la inscripción actualizada y estado 200 (OK), o un error si falla alguna validación.
+     */
     @PatchMapping("/{id}/add/{dni}")
     public ResponseEntity<?> addFamiliar(@PathVariable int id, @PathVariable String dni) {
 
@@ -148,7 +204,13 @@ public class InscripcionRestController {
     }
 
 
-        //  PATCH /api/inscripciones/{id}/remove/{dni}
+    /**
+     * Elimina un socio familiar de una inscripción de tipo FAMILIAR.
+     *
+     * @param id El ID de la inscripción familiar.
+     * @param dni El DNI del socio a eliminar.
+     * @return Una ResponseEntity con la inscripción actualizada y estado 200 (OK), o un error si falla alguna validación.
+     */
         @PatchMapping("/{id}/remove/{dni}")
     public ResponseEntity<?> removeFamiliar(@PathVariable int id, @PathVariable String dni) {
 
@@ -182,7 +244,12 @@ public class InscripcionRestController {
     }
 
 
-    // DELETE /api/inscripciones/{dniTitular}
+    /**
+     * Elimina una inscripción y desvincula a todos sus socios.
+     *
+     * @param dniTitular El DNI del titular de la inscripción a eliminar.
+     * @return Una ResponseEntity con estado 204 (No Content) si se elimina, o 404 (Not Found) si no se encuentra.
+     */
     @DeleteMapping("/{dniTitular}")
     public ResponseEntity<?> eliminarInscripcion(@PathVariable String dniTitular) {
         List<Inscripcion> todas = inscripcionRepo.obtenerInscripciones();

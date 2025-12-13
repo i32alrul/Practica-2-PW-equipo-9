@@ -3,8 +3,22 @@ package es.uco.pw.practica1.cliente.reserva;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+/**
+ * Cliente de ejemplo para demostrar cómo eliminar una reserva a través de la API REST.
+ * <p>
+ * Se realizan pruebas para dos escenarios:
+ * <ul>
+ *     <li>Eliminar una reserva que existe.</li>
+ *     <li>Intentar eliminar una reserva con un ID que no existe.</li>
+ * </ul>
+ * </p>
+ */
 public class EjemploDeleteReserva {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();
@@ -19,6 +33,13 @@ public class EjemploDeleteReserva {
         deleteReserva(rest, base, 999);
     }
 
+    /**
+     * Realiza una petición DELETE a la API para eliminar una reserva por su ID.
+     *
+     * @param rest   La instancia de {@link RestTemplate} para realizar la petición.
+     * @param base   La URL base de la API de reservas.
+     * @param id     El ID de la reserva a eliminar.
+     */
     private static void deleteReserva(RestTemplate rest, String base, int id) {
         try {
             rest.delete(base + "/" + id);

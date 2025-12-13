@@ -15,16 +15,26 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
-//import es.uco.pw.practica1.model.domain.embarcaciones.TipoBarco;
 import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 
-
+/**
+ * Controlador REST para gestionar las operaciones CRUD de las embarcaciones.
+ * Proporciona endpoints para obtener, crear, actualizar y eliminar embarcaciones,
+ * así como para gestionar la asignación de patrones.
+ */
 @RestController
 @RequestMapping(path="/api/embarcaciones", produces="application/json")
 public class EmbarcacionRestController {
     private final EmbarcacionRepository embarcacionRepo;
     private final PatronRepository patronRepo;
+
+    /**
+     * Constructor que inyecta las dependencias de los repositorios.
+     *
+     * @param embarcacionRepo Repositorio para la gestión de embarcaciones.
+     * @param patronRepo Repositorio para la gestión de patrones.
+     */
     public EmbarcacionRestController(EmbarcacionRepository embarcacionRepo, PatronRepository patronRepo){
         this.patronRepo = patronRepo;
 
@@ -33,6 +43,11 @@ public class EmbarcacionRestController {
         this.embarcacionRepo.setSQLQueriesFileName("db/sql.properties");
     }
 
+    /**
+     * Obtiene una lista de embarcaciones, opcionalmente filtrada por tipo.
+     * @param tipo (Opcional) El tipo de embarcación a filtrar.
+     * @return Una ResponseEntity con la lista de embarcaciones y estado 200 (OK).
+     */
     @GetMapping
     public ResponseEntity<List<Embarcacion>> getEmbarcaciones(@RequestParam(required = false) String tipo) {
         List<Embarcacion> embarcaciones;
@@ -47,6 +62,12 @@ public class EmbarcacionRestController {
         return new ResponseEntity<>(embarcaciones, HttpStatus.OK);
     }
 
+    /**
+     * Crea una nueva embarcación.
+     *
+     * @param nuevaEmbarcacion El objeto Embarcacion a crear.
+     * @return Una ResponseEntity con la embarcación creada y estado 201 (Created), o un error si ya existe.
+     */
     @PostMapping(consumes = "application/json")
     public ResponseEntity<?> crearEmbarcacion(@RequestBody Embarcacion nuevaEmbarcacion) {
         // Asumo que existe un método en el repositorio para buscar por matrícula
@@ -65,9 +86,12 @@ public class EmbarcacionRestController {
         }
     }
 
-    // ============================
-    // PATCH /api/embarcaciones/{matricula}
-    // ============================
+    /**
+     * Actualiza parcialmente los datos de una embarcación.
+     * @param matricula La matrícula de la embarcación a actualizar.
+     * @param cambios Un objeto Embarcacion con los campos a modificar.
+     * @return Una ResponseEntity con la embarcación actualizada y estado 200 (OK), o un error si no se encuentra.
+     */
     @PatchMapping(path = "/{matricula}", consumes = "application/json")
     public ResponseEntity<?> actualizarEmbarcacionParcial(
             @PathVariable String matricula,
@@ -102,9 +126,13 @@ public class EmbarcacionRestController {
         }
     }
 
-    // ============================
-    // PATCH /api/embarcaciones/{matricula}/patron/{dniPatron}
-    // ============================
+    /**
+     * Vincula un patrón a una embarcación.
+     *
+     * @param matricula La matrícula de la embarcación.
+     * @param dniPatron El DNI del patrón a vincular.
+     * @return Una ResponseEntity con la embarcación actualizada y estado 200 (OK), o un error si no se encuentran.
+     */
     @PatchMapping(path = "/{matricula}/patron/{dniPatron}")
     public ResponseEntity<?> vincularPatron(
             @PathVariable String matricula,
@@ -129,9 +157,12 @@ public class EmbarcacionRestController {
                      : new ResponseEntity<>("Error al vincular el patrón.", HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    // ============================
-    // PATCH /api/embarcaciones/{matricula}/patron
-    // ============================
+    /**
+     * Desvincula el patrón de una embarcación.
+     *
+     * @param matricula La matrícula de la embarcación.
+     * @return Una ResponseEntity con la embarcación actualizada y estado 200 (OK), o un error si no se encuentra.
+     */
     @PatchMapping(path = "/{matricula}/patron")
     public ResponseEntity<?> desvincularPatron(@PathVariable String matricula) {
 
@@ -151,9 +182,13 @@ public class EmbarcacionRestController {
                      : new ResponseEntity<>("Error al desvincular el patrón.", HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    // ============================
-    // DELETE /api/embarcaciones/{matricula}
-    // ============================
+    /**
+     * Elimina una embarcación.
+     * No se puede eliminar si tiene alquileres o reservas activas.
+     *
+     * @param matricula La matrícula de la embarcación a eliminar.
+     * @return Una ResponseEntity con estado 204 (No Content) si se elimina, o un error si no se encuentra o tiene dependencias.
+     */
     @DeleteMapping(path = "/{matricula}")
     public ResponseEntity<?> eliminarEmbarcacion(@PathVariable String matricula) {
 

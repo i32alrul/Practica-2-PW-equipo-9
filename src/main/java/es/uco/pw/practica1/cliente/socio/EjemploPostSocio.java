@@ -7,8 +7,16 @@ import org.springframework.web.client.RestTemplate;
 
 import es.uco.pw.practica1.model.domain.socio.Socio;
 
+/**
+ * Cliente de ejemplo para demostrar cómo crear un nuevo socio
+ * a través de una petición POST a la API REST.
+ */
 public class EjemploPostSocio {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();
@@ -40,4 +48,3 @@ public class EjemploPostSocio {
         }
     }
 }
-

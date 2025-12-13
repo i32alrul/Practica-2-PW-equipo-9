@@ -12,33 +12,56 @@ import org.springframework.web.servlet.ModelAndView;
 import es.uco.pw.practica1.model.domain.alquiler.Alquiler;
 import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
 import es.uco.pw.practica1.model.repository.AlquilerRepository;
+import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 import es.uco.pw.practica1.model.repository.PasajeroRepository;
 import es.uco.pw.practica1.model.repository.SocioRepository;
-import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 
+/**
+ * Controlador para gestionar la creación de nuevos alquileres de embarcaciones.
+ * <p>
+ * Este controlador maneja la lógica para mostrar el formulario de alquiler,
+ * buscar embarcaciones disponibles según un rango de fechas y guardar el
+ * nuevo alquiler en la base de datos.
+ * </p>
+ */
 @Controller
 public class InsertarAlquilerController {
 
+    /** Repositorio para la gestión de alquileres. */
     private final AlquilerRepository alquilerRepository;
-//    private final PasajeroRepository pasajeroRepository;
+    /** Repositorio para la gestión de pasajeros. */
+    private final PasajeroRepository pasajeroRepository;
+    /** Repositorio para la gestión de socios. */
     private final SocioRepository socioRepository;
-//    private final EmbarcacionRepository embarcacionRepository;
+    /** Repositorio para la gestión de embarcaciones. */
+    private final EmbarcacionRepository embarcacionRepository;
 
+    /**
+     * Constructor que inyecta las dependencias de los repositorios necesarios.
+     *
+     * @param alquilerRepository    Repositorio para interactuar con los datos de alquileres.
+     * @param pasajeroRepository    Repositorio para interactuar con los datos de pasajeros.
+     * @param socioRepository       Repositorio para obtener la lista de socios.
+     * @param embarcacionRepository Repositorio para interactuar con los datos de embarcaciones.
+     */
     public InsertarAlquilerController(
             AlquilerRepository alquilerRepository,
             PasajeroRepository pasajeroRepository,
             SocioRepository socioRepository,
             EmbarcacionRepository embarcacionRepository) {
-
         this.alquilerRepository = alquilerRepository;
-//        this.pasajeroRepository = pasajeroRepository;
+        this.pasajeroRepository = pasajeroRepository;
         this.socioRepository = socioRepository;
-//        this.embarcacionRepository = embarcacionRepository;
+        this.embarcacionRepository = embarcacionRepository;
     }
 
-    // ===============================
-    // MOSTRAR FORMULARIO
-    // ===============================
+    /**
+     * Muestra el formulario inicial para crear un nuevo alquiler.
+     * <p>
+     * Carga la lista de todos los socios para poblar los selectores en la vista.
+     * </p>
+     * @return Un {@link ModelAndView} con la vista {@code insertarAlquilerView} y los datos necesarios.
+     */
     @GetMapping("/insertarAlquiler")
     public ModelAndView mostrarFormulario() {
         ModelAndView mv = new ModelAndView("insertarAlquilerView");
@@ -48,9 +71,16 @@ public class InsertarAlquilerController {
         return mv;
     }
 
-    // ===============================
-    // BUSCAR EMBARCACIONES DISPONIBLES
-    // ===============================
+    /**
+     * Busca y muestra las embarcaciones disponibles en el rango de fechas especificado.
+     * <p>
+     * Este método se activa con el botón 'buscar' del formulario. Valida las fechas
+     * y utiliza el repositorio para encontrar embarcaciones que no se solapen con
+     * alquileres existentes.
+     * </p>
+     * @param alquiler El objeto {@link Alquiler} con las fechas de inicio y fin.
+     * @return Un {@link ModelAndView} que recarga la vista con la lista de embarcaciones disponibles.
+     */
     @PostMapping(value = "/insertarAlquiler", params = "buscar")
     public ModelAndView buscarBarcos(@ModelAttribute("alquiler") Alquiler alquiler) {
 
@@ -75,9 +105,16 @@ public class InsertarAlquilerController {
         return mv;
     }
 
-    // ===============================
-    // GUARDAR ALQUILER
-    // ===============================
+    /**
+     * Procesa la solicitud para guardar un nuevo alquiler.
+     * <p>
+     * Este método se activa con el botón 'guardar'. Recoge todos los datos del formulario,
+     * incluyendo los pasajeros, calcula el precio y lo persiste en la base de datos.
+     * </p>
+     * @param alquiler El objeto {@link Alquiler} con los datos del formulario.
+     * @param pasajeros Lista de DNIs de los socios seleccionados como pasajeros.
+     * @return Un {@link ModelAndView} que muestra un mensaje de éxito o error.
+     */
     @PostMapping(value = "/insertarAlquiler", params = "guardar")
     public ModelAndView guardarAlquiler(
             @ModelAttribute("alquiler") Alquiler alquiler,
@@ -91,9 +128,7 @@ public class InsertarAlquilerController {
             return mv;
         }
 
-        // ===============================
-        // PASAJEROS (sin incluir al titular)
-        // ===============================
+        // Asigna los pasajeros al alquiler, asegurándose de no incluir al socio titular.
         if (pasajeros != null && !pasajeros.isEmpty()) {
             pasajeros.remove(alquiler.getDniSocio()); // evitar duplicar titular
             alquiler.setPasajeros(pasajeros);
@@ -101,9 +136,7 @@ public class InsertarAlquilerController {
             alquiler.setPasajeros(List.of());
         }
 
-        // ===============================
-        // CALCULAR PRECIO (MODELO)
-        // ===============================
+        // La lógica de negocio para calcular el precio se invoca desde el modelo.
         alquiler.calcularPrecio();
 
         boolean insertado = alquilerRepository.addAlquiler(alquiler);

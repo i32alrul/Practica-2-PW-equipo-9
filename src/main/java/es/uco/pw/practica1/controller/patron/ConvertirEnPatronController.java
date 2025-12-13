@@ -14,17 +14,44 @@ import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 import es.uco.pw.practica1.model.repository.SocioRepository;
 
+/**
+ * Controlador para gestionar la conversión de un socio existente en un patrón.
+ * <p>
+ * Este controlador maneja la lógica para buscar un socio por su DNI,
+ * mostrar un formulario con sus datos y procesar la solicitud para registrarlo
+ * como patrón, realizando las validaciones necesarias (mayoría de edad, título vigente).
+ * </p>
+ */
 @Controller
 public class ConvertirEnPatronController {
 
+    /** Repositorio para la gestión de datos de socios. */
     private final SocioRepository socioRepository;
+    /** Repositorio para la gestión de datos de patrones. */
     private final PatronRepository patronRepository;
 
+    /**
+     * Constructor que inyecta las dependencias de los repositorios.
+     *
+     * @param socioRepository  Repositorio para interactuar con los datos de socios.
+     * @param patronRepository Repositorio para interactuar con los datos de patrones.
+     */
     public ConvertirEnPatronController(SocioRepository socioRepository, PatronRepository patronRepository) {
         this.socioRepository = socioRepository;
         this.patronRepository = patronRepository;
     }
 
+    /**
+     * Muestra el formulario para convertir un socio en patrón.
+     * <p>
+     * Busca al socio por el DNI proporcionado. Si el socio no existe o ya es patrón,
+     * muestra un mensaje de error. De lo contrario, muestra el formulario con los
+     * datos del socio.
+     * </p>
+     * @param dni   El DNI del socio a convertir.
+     * @param model El modelo de Spring para pasar datos a la vista.
+     * @return El nombre de la vista {@code convertirEnPatron} a renderizar.
+     */
     @GetMapping("/convertirEnPatron")
     public String mostrarFormulario(@RequestParam("dni") String dni, Model model) {
         Socio socio = socioRepository.obtenerSocioPorDni(dni);
@@ -44,6 +71,23 @@ public class ConvertirEnPatronController {
         return "convertirEnPatron";
     }
 
+    /**
+     * Procesa la solicitud para convertir un socio en patrón.
+     * <p>
+     * Realiza una serie de validaciones:
+     * <ul>
+     *     <li>Que el socio exista.</li>
+     *     <li>Que el socio no sea ya un patrón.</li>
+     *     <li>Que el socio sea mayor de 18 años.</li>
+     *     <li>Que la fecha de expiración del título sea válida y futura.</li>
+     * </ul>
+     * Si todas las validaciones son correctas, crea y guarda el nuevo patrón.
+     * </p>
+     * @param dni        El DNI del socio a convertir.
+     * @param expiracion La fecha de expiración del título en formato "YYYY-MM-DD".
+     * @param model      El modelo de Spring para pasar datos a la vista.
+     * @return El nombre de la vista a renderizar: {@code resultadoConversionPatron} en caso de éxito o {@code convertirEnPatron} en caso de error.
+     */
     @PostMapping("/convertirEnPatron")
     public String convertir(
             @RequestParam("dni") String dni,
@@ -108,7 +152,12 @@ public class ConvertirEnPatronController {
         return "resultadoConversionPatron";
     }
 
-    /** Validación de fecha de expiración */
+    /**
+     * Valida que la fecha de expiración del título sea posterior a la fecha actual.
+     *
+     * @param expiracionTituloPatron La fecha de expiración a validar.
+     * @return {@code true} si la fecha es válida y futura, {@code false} en caso contrario.
+     */
     private boolean esTituloValido(LocalDate expiracionTituloPatron) {
         return expiracionTituloPatron != null &&
                 expiracionTituloPatron.isAfter(LocalDate.now());

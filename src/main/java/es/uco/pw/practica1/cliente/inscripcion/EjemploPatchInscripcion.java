@@ -1,12 +1,24 @@
 package es.uco.pw.practica1.cliente.inscripcion;
 
-import es.uco.pw.practica1.model.domain.inscripcion.Inscripcion;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+import es.uco.pw.practica1.model.domain.inscripcion.Inscripcion;
+
+/**
+ * Cliente de ejemplo para demostrar cómo modificar una inscripción existente
+ * utilizando peticiones PATCH a través de la API REST.
+ * <p>
+ * Este cliente prueba a añadir y luego a eliminar un familiar de una inscripción.
+ * </p>
+ */
 public class EjemploPatchInscripcion {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();

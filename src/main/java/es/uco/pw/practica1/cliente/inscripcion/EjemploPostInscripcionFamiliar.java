@@ -5,8 +5,16 @@ import org.springframework.web.client.RestTemplate;
 
 import es.uco.pw.practica1.model.domain.inscripcion.Inscripcion;
 
+/**
+ * Cliente de ejemplo para demostrar cómo crear una nueva inscripción de tipo FAMILIAR
+ * para un socio titular a través de la API REST.
+ */
 public class EjemploPostInscripcionFamiliar {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();

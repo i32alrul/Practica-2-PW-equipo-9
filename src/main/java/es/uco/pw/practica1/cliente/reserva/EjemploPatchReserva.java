@@ -3,11 +3,22 @@ package es.uco.pw.practica1.cliente.reserva;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse;
 
+/**
+ * Cliente de ejemplo para demostrar cómo modificar una reserva existente
+ * utilizando una petición PATCH con el cliente HTTP de Java 11.
+ * <p>
+ * En este caso, se modifican las plazas y el propósito de la reserva.
+ * </p>
+ */
 public class EjemploPatchReserva {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
         
         // 1. Configuración

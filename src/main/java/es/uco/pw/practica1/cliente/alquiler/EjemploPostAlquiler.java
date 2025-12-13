@@ -1,9 +1,10 @@
 package es.uco.pw.practica1.cliente.alquiler;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
@@ -11,7 +12,20 @@ import org.springframework.web.client.RestTemplate;
 import es.uco.pw.practica1.model.domain.alquiler.Alquiler;
 import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
 
+/**
+ * Cliente de ejemplo para demostrar cómo crear un nuevo alquiler a través de la API REST.
+ * <p>
+ * El proceso consiste en dos pasos:
+ * <ol>
+ *     <li>Realizar una petición GET para encontrar embarcaciones disponibles en un rango de fechas.</li>
+ *     <li>Si se encuentra una embarcación, realizar una petición POST para crear el alquiler con los datos necesarios.</li>
+ * </ol>
+ * </p>
+ */
 public class EjemploPostAlquiler {
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();

@@ -14,6 +14,12 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public class PasajeroRepository extends AbstractRepository {
+    /**
+     * Constructor que inicializa el repositorio con la plantilla JDBC
+     * y carga las consultas SQL desde el archivo de propiedades.
+     *
+     * @param jdbcTemplate La plantilla JDBC para la interacción con la base de datos.
+     */
     public PasajeroRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
         setSQLQueriesFileName("db/sql.properties");

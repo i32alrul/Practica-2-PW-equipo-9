@@ -8,8 +8,24 @@ import org.springframework.web.client.RestTemplate;
 
 import es.uco.pw.practica1.model.domain.patron.Patron;
 
+/**
+ * Cliente de ejemplo para demostrar cómo modificar un patrón existente
+ * utilizando peticiones PATCH a través de la API REST.
+ * <p>
+ * Este cliente realiza las siguientes acciones de ejemplo:
+ * <ol>
+ *     <li>Actualiza los apellidos y la fecha de expiración de un patrón existente.</li>
+ *     <li>Intenta actualizar un patrón que no existe.</li>
+ *     <li>Intenta realizar una petición con un DNI con formato inválido.</li>
+ * </ol>
+ * </p>
+ */
 public class EjemploPatchPatron {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         // Necesario para poder usar el método PATCH

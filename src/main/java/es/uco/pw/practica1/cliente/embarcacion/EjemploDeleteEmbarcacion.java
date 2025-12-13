@@ -3,8 +3,23 @@ package es.uco.pw.practica1.cliente.embarcacion;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+/**
+ * Cliente de ejemplo para demostrar cómo eliminar una embarcación a través de la API REST.
+ * <p>
+ * Se realizan pruebas para tres escenarios:
+ * <ol>
+ *     <li>Eliminar una embarcación que existe y no tiene dependencias.</li>
+ *     <li>Intentar eliminar una embarcación con una matrícula que no existe.</li>
+ *     <li>Intentar eliminar una embarcación que tiene alquileres o reservas (conflicto).</li>
+ * </ol>
+ * </p>
+ */
 public class EjemploDeleteEmbarcacion {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();

@@ -8,11 +8,11 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.ModelAndView;
 
-import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.domain.inscripcion.Inscripcion;
 import es.uco.pw.practica1.model.domain.inscripcion.TipoInscripcion;
-import es.uco.pw.practica1.model.repository.SocioRepository;
+import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.repository.InscripcionRepository;
+import es.uco.pw.practica1.model.repository.SocioRepository;
 
 /**
  * Controlador encargado de la inserción de nuevos socios en el sistema.
@@ -119,7 +119,14 @@ public class InsertarSociosController {
 
 
     /**
-     * Comprueba si el DNI es válido.
+     * Comprueba si un DNI español es válido.
+     * <p>
+     * Valida el formato (8 números y 1 letra) y que la letra se corresponda
+     * con el número según el algoritmo oficial.
+     * </p>
+     *
+     * @param dni el DNI a validar
+     * @return {@code true} si el DNI es válido, {@code false} en caso contrario
      */
     private boolean esDniValido(String dni)
     {
@@ -133,8 +140,14 @@ public class InsertarSociosController {
     }
 
     /**
-     * Comprueba si la fecha de nacimiento corresponde a una persona mayor de 18 años
-     * y que no haya nacido antes de 1940.
+     * Comprueba si la fecha de nacimiento corresponde a una edad válida para un socio.
+     * <p>
+     * La edad se considera válida si la persona es mayor de 18 años y no ha nacido
+     * antes del año 1940.
+     * </p>
+     *
+     * @param fechaNacimiento la fecha de nacimiento a validar
+     * @return {@code true} si la edad es válida, {@code false} en caso contrario
      */
     private boolean esEdadValida(LocalDate fechaNacimiento)
     {

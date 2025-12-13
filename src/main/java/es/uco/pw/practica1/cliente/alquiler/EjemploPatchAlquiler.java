@@ -8,8 +8,21 @@ import org.springframework.web.client.RestTemplate;
 
 import es.uco.pw.practica1.model.domain.alquiler.Alquiler;
 
+/**
+ * Cliente de ejemplo para demostrar cómo modificar un alquiler existente
+ * utilizando peticiones PATCH a través de la API REST.
+ * <p>
+ * Este cliente realiza las siguientes acciones:
+ * <ol>
+ *     <li>Muestra el estado inicial de un alquiler.</li>
+ *     <li>Añade un pasajero al alquiler.</li>
+ *     <li>Muestra el estado actualizado.</li>
+ *     <li>Elimina el pasajero añadido previamente.</li>
+ *     <li>Muestra el estado final.</li>
+ * </ol>
+ * </p>
+ */
 public class EjemploPatchAlquiler {
-
     public static void main(String[] args) {
         RestTemplate rest = new RestTemplate();
         rest.setRequestFactory(new HttpComponentsClientHttpRequestFactory());
@@ -40,6 +53,12 @@ public class EjemploPatchAlquiler {
         mostrarEstadoActual(rest, baseURL, idAlquiler, "Después de eliminar");
     }
 
+    /**
+     * Ejecuta una petición PATCH a una URL específica.
+     *
+     * @param rest La instancia de {@link RestTemplate}.
+     * @param url  La URL completa del endpoint a llamar.
+     */
     private static void realizarPatch(RestTemplate rest, String url) {
         try {
             ResponseEntity<String> respuesta = rest.exchange(
@@ -54,6 +73,15 @@ public class EjemploPatchAlquiler {
         }
     }
 
+    /**
+     * Obtiene y muestra el estado actual de un alquiler, incluyendo su ocupación
+     * y la capacidad de la embarcación.
+     *
+     * @param rest    La instancia de {@link RestTemplate}.
+     * @param base    La URL base de la API de alquileres.
+     * @param id      El ID del alquiler a consultar.
+     * @param momento Una cadena de texto para describir el contexto (ej. "Estado Inicial").
+     */
     private static void mostrarEstadoActual(RestTemplate rest, String base, int id, String momento) {
         try {
             // 1. Recuperamos el alquiler
