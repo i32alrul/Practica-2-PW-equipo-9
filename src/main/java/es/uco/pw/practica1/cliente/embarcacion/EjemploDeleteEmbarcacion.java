@@ -3,23 +3,8 @@ package es.uco.pw.practica1.cliente.embarcacion;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
-/**
- * Cliente de ejemplo para demostrar cómo eliminar una embarcación a través de la API REST.
- * <p>
- * Se realizan pruebas para tres escenarios:
- * <ol>
- *     <li>Eliminar una embarcación que existe y no tiene dependencias.</li>
- *     <li>Intentar eliminar una embarcación con una matrícula que no existe.</li>
- *     <li>Intentar eliminar una embarcación que tiene alquileres o reservas (conflicto).</li>
- * </ol>
- * </p>
- */
 public class EjemploDeleteEmbarcacion {
 
-    /**
-     * Método principal que ejecuta el cliente de ejemplo.
-     * @param args Argumentos de la línea de comandos (no se utilizan).
-     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();
@@ -30,7 +15,7 @@ public class EjemploDeleteEmbarcacion {
             System.out.println("\n==== DELETE 1: Eliminar embarcación sin vínculos ====");
 
             // Asegúrate de que esta matrícula exista en tu BD y NO esté vinculada a alquileres/reservas
-            String matriculaAEliminar = "2510VFT"; 
+            String matriculaAEliminar = "9876-XYZ"; 
 
             rest.delete(baseURL + "/{matricula}", matriculaAEliminar);
             System.out.println("Embarcación con matrícula " + matriculaAEliminar + " eliminada con éxito.");
@@ -57,8 +42,8 @@ public class EjemploDeleteEmbarcacion {
             System.out.println("\n==== DELETE 3: Eliminar embarcación con alquileres/reservas ====");
 
             // Para que esta prueba funcione, la matrícula '9876-XYZ' debe tener un alquiler o reserva en la BD.
-            String matriculaVinculada = "0987ERT"; 
-            
+            String matriculaVinculada = "4567UYT"; 
+
             rest.delete(baseURL + "/{matricula}", matriculaVinculada);
             System.out.println("Embarcación con matrícula " + matriculaVinculada + " eliminada con éxito (esto no debería pasar).");
 
