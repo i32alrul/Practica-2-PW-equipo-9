@@ -25,8 +25,8 @@ public class EjemploDeleteReserva {
         String base = "http://localhost:8080/api/reservas";
 
         // CASO 1: Intentar borrar una reserva que (probablemente) acabas de crear.
-        System.out.println("==== DELETE 1: Cancelar reserva ID 1 ===");
-        deleteReserva(rest, base, 9);
+        System.out.println("==== DELETE 1: Cancelar reserva ID 10 ===");
+        deleteReserva(rest, base, 10);
 
         // CASO 2: Intentar borrar una reserva que no existe para probar el error 404.
         System.out.println("\n==== DELETE 2: Borrar reserva inexistente (ID 999) ====");

@@ -31,8 +31,8 @@ public class EjemploPostAlquiler {
         RestTemplate rest = new RestTemplate();
         String baseURL = "http://localhost:8080";
         
-        LocalDate fechaInicio = LocalDate.of(2030, 12, 10);
-        LocalDate fechaFin = LocalDate.of(2031, 12, 30);
+        LocalDate fechaInicio = LocalDate.of(2035, 12, 10);
+        LocalDate fechaFin = LocalDate.of(2035, 12, 30);
         
         String fechaInicioStr = fechaInicio.toString();
         String fechaFinStr = fechaFin.toString();
@@ -76,8 +76,8 @@ public class EjemploPostAlquiler {
             );
 
             List<String> listaPasajeros = new ArrayList<>();
-            listaPasajeros.add("DNI-PASA-1"); // Pasajero 1
-            listaPasajeros.add("DNI-PASA-2"); // Pasajero 2
+            listaPasajeros.add("31801013V"); // Pasajero 1
+            listaPasajeros.add("88656852V"); // Pasajero 2
 
             nuevoAlquiler.setPasajeros(listaPasajeros);
             
