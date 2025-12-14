@@ -29,7 +29,7 @@ public class InscripcionRepository extends AbstractRepository {
             String query = sqlQueries.getProperty("listar-inscripciones");
             List<Inscripcion> lista = jdbcTemplate.query(query, (rs, n) -> mapInscripcion(rs));
 
-            // 🔹 Cargar socios + recalcular cuota
+            //  Cargar socios + recalcular cuota
             for (Inscripcion insc : lista) {
                 List<Socio> socios = obtenerSociosPorInscripcion(insc.getId());
                 insc.setFamiliares(socios);
