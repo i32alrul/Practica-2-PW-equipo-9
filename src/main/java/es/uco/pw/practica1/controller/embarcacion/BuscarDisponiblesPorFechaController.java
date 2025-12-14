@@ -11,16 +11,39 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
-import es.uco.pw.practica1.model.repository.AlquilerRepository; // <--- Cambio Importante
+import es.uco.pw.practica1.model.repository.AlquilerRepository;
 import es.uco.pw.practica1.model.repository.SocioRepository;
 
+/**
+ * Controlador encargado de gestionar la búsqueda de embarcaciones
+ * disponibles entre dos fechas determinadas.
+ * 
+ * Permite mostrar un formulario de búsqueda y procesar la consulta
+ * devolviendo las embarcaciones libres en el intervalo indicado.
+ * 
+ * @author TuNombre
+ */
 @Controller
 public class BuscarDisponiblesPorFechaController {
 
-    // Usamos AlquilerRepository porque es el que tiene el método 'buscarDisponibles'
+    /**
+     * Repositorio de alquileres.
+     * Se utiliza para consultar la disponibilidad de embarcaciones.
+     */
     private final AlquilerRepository alquilerRepository;
+
+    /**
+     * Repositorio de socios.
+     * Se usa para obtener la lista de socios y mostrarla en la vista.
+     */
     private final SocioRepository socioRepository;
 
+    /**
+     * Constructor del controlador.
+     * 
+     * @param alquilerRepository repositorio que gestiona los alquileres
+     * @param socioRepository repositorio que gestiona los socios
+     */
     public BuscarDisponiblesPorFechaController(
             AlquilerRepository alquilerRepository,
             SocioRepository socioRepository) {
@@ -28,6 +51,11 @@ public class BuscarDisponiblesPorFechaController {
         this.socioRepository = socioRepository;
     }
 
+    /**
+     * Muestra el formulario inicial para buscar embarcaciones disponibles.
+     * 
+     * @return ModelAndView con la vista del formulario y la lista de socios
+     */
     @GetMapping("/buscarDisponibles")
     public ModelAndView mostrarFormulario() {
         ModelAndView mv = new ModelAndView("buscarDisponiblesView");
@@ -36,16 +64,29 @@ public class BuscarDisponiblesPorFechaController {
         return mv;
     }
 
+    /**
+     * Procesa la búsqueda de embarcaciones disponibles entre dos fechas.
+     * 
+     * Valida las fechas introducidas y consulta el repositorio de alquileres
+     * para obtener las embarcaciones libres en ese periodo.
+     * 
+     * @param dniSocio DNI del socio que realiza la consulta
+     * @param inicio fecha de inicio del periodo de búsqueda
+     * @param fin fecha de fin del periodo de búsqueda
+     * @return ModelAndView con el resultado de la búsqueda o un mensaje de error
+     */
     @PostMapping("/buscarDisponibles")
     public ModelAndView procesarBusqueda(
             @RequestParam("dniSocio") String dniSocio,
-            @RequestParam("fechaInicio") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
-            @RequestParam("fechaFin") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin) {
+            @RequestParam("fechaInicio") 
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
+            @RequestParam("fechaFin") 
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin) {
 
         ModelAndView mv = new ModelAndView("buscarDisponiblesView");
-        mv.addObject("socios", socioRepository.obtenerSocios()); // Siempre visible para no romper la vista
+        mv.addObject("socios", socioRepository.obtenerSocios());
 
-        // Validación básica
+        // Validación de fechas
         if (inicio == null || fin == null) {
             mv.addObject("error", "⚠ Debes introducir ambas fechas.");
             return mv;
@@ -57,10 +98,11 @@ public class BuscarDisponiblesPorFechaController {
         }
 
         try {
-            // CORRECCIÓN: Usamos AlquilerRepository y convertimos LocalDate a String
-            List<Embarcacion> disponibles = alquilerRepository.buscarDisponibles(inicio.toString(), fin.toString());
+            // Búsqueda de embarcaciones disponibles
+            List<Embarcacion> disponibles =
+                    alquilerRepository.buscarDisponibles(inicio.toString(), fin.toString());
 
-            // Enviar los valores de vuelta a la vista
+            // Enviar datos a la vista
             mv.addObject("dniSocio", dniSocio);
             mv.addObject("fechaInicio", inicio);
             mv.addObject("fechaFin", fin);
@@ -69,7 +111,8 @@ public class BuscarDisponiblesPorFechaController {
             if (disponibles.isEmpty()) {
                 mv.addObject("error", "❌ No hay embarcaciones disponibles en esas fechas.");
             } else {
-                mv.addObject("mensaje", "✔ Se han encontrado " + disponibles.size() + " embarcaciones disponibles.");
+                mv.addObject("mensaje",
+                        "✔ Se han encontrado " + disponibles.size() + " embarcaciones disponibles.");
             }
 
         } catch (Exception e) {

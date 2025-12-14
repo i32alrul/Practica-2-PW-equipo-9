@@ -10,23 +10,48 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.ModelAndView;
 
 import es.uco.pw.practica1.model.domain.reserva.Reserva;
-import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion; // <--- Cambio importante
+import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion;
 import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.repository.ReservaRepository;
-import es.uco.pw.practica1.model.repository.EmbarcacionRepository; // <--- Cambio importante
+import es.uco.pw.practica1.model.repository.EmbarcacionRepository;
 import es.uco.pw.practica1.model.repository.SocioRepository;
 
 /**
- * Controlador responsable de gestionar la inserción de nuevas reservas.
- * ACTUALIZADO: Adaptado para vincular reservas a EMBARCACIONES en lugar de Patrones.
+ * Controlador encargado de gestionar la inserción de nuevas reservas.
+ * 
+ * Permite mostrar el formulario de alta de reservas y procesar la información
+ * introducida por el usuario, vinculando cada reserva con una embarcación
+ * y un socio existentes.
+ * 
+ * @author TuNombre
  */
 @Controller
 public class InsertarReservaController {
 
+    /**
+     * Repositorio encargado de la persistencia de reservas.
+     */
     private final ReservaRepository reservaRepository;
-    private final EmbarcacionRepository embarcacionRepository; // <--- Ahora usamos este repo
+
+    /**
+     * Repositorio de embarcaciones.
+     * Se utiliza para obtener la lista de embarcaciones disponibles.
+     */
+    private final EmbarcacionRepository embarcacionRepository;
+
+    /**
+     * Repositorio de socios.
+     * Se utiliza para obtener la lista de socios del sistema.
+     */
     private final SocioRepository socioRepository;
 
+    /**
+     * Constructor del controlador.
+     * 
+     * @param reservaRepository repositorio de reservas
+     * @param embarcacionRepository repositorio de embarcaciones
+     * @param socioRepository repositorio de socios
+     */
     public InsertarReservaController(ReservaRepository reservaRepository,
                                      EmbarcacionRepository embarcacionRepository,
                                      SocioRepository socioRepository) {
@@ -37,66 +62,77 @@ public class InsertarReservaController {
 
     /**
      * Muestra el formulario para insertar una nueva reserva.
-     * Carga la lista de EMBARCACIONES y Socios.
+     * 
+     * Carga en la vista la lista de embarcaciones y la lista de socios,
+     * necesarias para seleccionar los datos de la reserva.
+     * 
+     * @return ModelAndView con la vista del formulario de reservas
      */
     @GetMapping("/insertarReserva")
     public ModelAndView mostrarFormulario() {
         ModelAndView mv = new ModelAndView("insertarReservaView");
         mv.addObject("reserva", new Reserva());
 
-        // Añadir listas de embarcaciones y socios a la vista
+        // Cargar listas de embarcaciones y socios
         List<Embarcacion> embarcaciones = embarcacionRepository.obtenerEmbarcaciones();
         List<Socio> socios = socioRepository.obtenerSocios();
 
-        mv.addObject("embarcaciones", embarcaciones); // <--- Enviamos barcos
+        mv.addObject("embarcaciones", embarcaciones);
         mv.addObject("socios", socios);
 
         return mv;
     }
 
     /**
-     * Procesa la inserción de la reserva.
+     * Procesa la inserción de una nueva reserva en el sistema.
+     * 
+     * Realiza validaciones básicas sobre la fecha, la embarcación
+     * y el socio seleccionados antes de guardar la reserva.
+     * 
+     * @param reserva objeto Reserva recibido desde el formulario
+     * @return ModelAndView con el resultado de la operación
      */
     @PostMapping("/insertarReserva")
     public ModelAndView insertarReserva(@ModelAttribute("reserva") Reserva reserva) {
         ModelAndView mv = new ModelAndView("insertarReservaView");
 
-        // Recargar listas para que el formulario no se rompa si hay error
+        // Recargar listas para mantener el formulario funcional en caso de error
         mv.addObject("embarcaciones", embarcacionRepository.obtenerEmbarcaciones());
         mv.addObject("socios", socioRepository.obtenerSocios());
 
         try {
-            // 1. Validación de fecha
+            // Validación de la fecha de reserva
             if (reserva.getFechaReserva() == null || reserva.getFechaReserva().isBefore(LocalDate.now())) {
                 mv.addObject("mensaje", "⚠️ La fecha de reserva no puede ser anterior a hoy.");
                 return mv;
             }
 
-            // 2. Validación de barco seleccionado
+            // Validación de la embarcación seleccionada
             if (reserva.getMatriculaEmbarcacion() == null || reserva.getMatriculaEmbarcacion().isEmpty()) {
                 mv.addObject("mensaje", "⚠️ Debes seleccionar una embarcación.");
                 return mv;
             }
 
-            // 3. Validación de socio seleccionado
+            // Validación del socio seleccionado
             if (reserva.getDniSocio() == null || reserva.getDniSocio().isEmpty()) {
                 mv.addObject("mensaje", "⚠️ Debes seleccionar un socio.");
                 return mv;
             }
 
-            // 4. Calcular precio e insertar
+            // Cálculo del precio e inserción de la reserva
             reserva.calcularPrecio();
             boolean exito = reservaRepository.addReserva(reserva);
 
             if (exito) {
-                mv.addObject("mensaje", "✅ Reserva guardada con éxito. Precio: " + reserva.getPrecio() + " €");
+                mv.addObject("mensaje",
+                        "✅ Reserva guardada con éxito. Precio: " + reserva.getPrecio() + " €");
                 mv.addObject("reserva", new Reserva()); // Limpiar formulario
             } else {
-                mv.addObject("mensaje", "⚠️ Error al guardar en base de datos. Verifica si el barco ya está ocupado.");
+                mv.addObject("mensaje",
+                        "⚠️ Error al guardar la reserva. La embarcación podría no estar disponible.");
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
             mv.addObject("mensaje", "❌ Error técnico: " + e.getMessage());
         }
 
