@@ -1,128 +1,140 @@
 package es.uco.pw.practica1.model.domain.inscripcion;
 
-import es.uco.pw.practica1.model.domain.socio.Socio;
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 
+import es.uco.pw.practica1.model.domain.socio.Socio;
+
 public class Inscripcion {
 
-    private TipoInscripcion tipo;
-    private String dni; // DNI del socio titular
     private int id;
-    private List<Socio> familiares; // familiares añadidos
-    private double cuota; // cuota total de la inscripción
+    private String dni; // DNI del titular
+    private TipoInscripcion tipo;
+    private double cuota;
+    
+    // Lista auxiliar para gestionar los miembros en memoria
+    // (No se mapea directamente en el RowMapper básico, se rellena después)
+    private List<Socio> familiares = new ArrayList<>();
 
-    //  NUEVOS CAMPOS
-    private int numAdultos;
-    private int numMenores;
+    // --- Constructor vacío ---
+    public Inscripcion() {}
 
-    public Inscripcion() {
-        this.tipo = TipoInscripcion.NONE;
-        this.dni = "";
-        this.id = 0;
-        this.familiares = new ArrayList<>();
-        this.cuota = 0;
-        this.numAdultos = 0;
-        this.numMenores = 0;
+    // --- Constructor Estándar ---
+    public Inscripcion(int id, String dni, TipoInscripcion tipo, double cuota) {
+        this.id = id;
+        this.dni = dni;
+        this.tipo = tipo;
+        this.cuota = cuota;
     }
 
+    // --- Constructor para Crear Nueva (Sin ID) ---
     public Inscripcion(TipoInscripcion tipo, String dni, int id, double cuota) {
         this.tipo = tipo;
         this.dni = dni;
         this.id = id;
-        this.familiares = new ArrayList<>();
         this.cuota = cuota;
-        this.numAdultos = 0;
-        this.numMenores = 0;
     }
 
-    public TipoInscripcion getTipo() { return tipo; }
-    public void setTipo(TipoInscripcion tipo) { this.tipo = tipo; }
+    // --- Getters y Setters Básicos ---
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
     public String getDni() { return dni; }
     public void setDni(String dni) { this.dni = dni; }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-
-    public List<Socio> getFamiliares() { return familiares; }
-    public void setFamiliares(List<Socio> familiares) { this.familiares = familiares; }
+    public TipoInscripcion getTipo() { return tipo; }
+    public void setTipo(TipoInscripcion tipo) { this.tipo = tipo; }
 
     public double getCuota() { return cuota; }
     public void setCuota(double cuota) { this.cuota = cuota; }
 
-    //  NUEVOS GETTERS
-    public int getNumAdultos() {
-    return numAdultos;
-    }
+    // --- Gestión de Familiares ---
+    public List<Socio> getFamiliares() { return familiares; }
+    public void setFamiliares(List<Socio> familiares) { this.familiares = familiares; }
 
-    public void setNumAdultos(int numAdultos) {
-    this.numAdultos = numAdultos;
-    }
-
-    public int getNumMenores() {
-    return numMenores;
-    }
-
-    public void setNumMenores(int numMenores) {
-    this.numMenores = numMenores;
-    }
-
+    // --- LÓGICA DE NEGOCIO ---
 
     /**
-     * Recalcula la cuota total según las reglas oficiales:
-     * - Individual: 300 €
-     * - Familiar:
-     *   * Primer adulto (titular): 300 €
-     *   * Segundo adulto: 250 €
-     *   * Cada hijo menor de 18 años: 100 €
+     * Calcula cuántos adultos (>= 18 años) hay en la inscripción.
      */
-    public void recalcularCuota() {
-    double total = 0;
-
-    int adultos = 1; // el titular siempre cuenta como adulto
-    int menores = 0;
-
-    if (familiares != null) {
-        for (Socio familiar : familiares) {
-            // Evitar contar al titular (mismo DNI)
-            if (familiar.getDni() != null && familiar.getDni().equals(this.dni)) {
-                continue;
-            }
-
-            if (familiar.getFechaNacimiento() == null) continue;
-
-            LocalDate nacimiento = familiar.getFechaNacimiento();
-            LocalDate hoy = LocalDate.now();
-
-            int edad = hoy.getYear() - nacimiento.getYear();
-            if (nacimiento.plusYears(edad).isAfter(hoy)) {
-                edad--;
-            }
-
-            if (edad >= 18) adultos++;
-            else menores++;
+    public int getNumAdultos() {
+        if (familiares == null || familiares.isEmpty()) return 0;
+        int adultos = 0;
+        for (Socio s : familiares) {
+            if (esAdulto(s)) adultos++;
         }
+        return adultos;
     }
 
-    total += 300; // titular
-    if (adultos > 1) total += (adultos - 1) * 250; // solo adultos extra, no el titular
-    total += menores * 100; // hijos
+    /**
+     * Calcula cuántos menores (< 18 años) hay en la inscripción.
+     */
+    public int getNumMenores() {
+        if (familiares == null || familiares.isEmpty()) return 0;
+        int menores = 0;
+        for (Socio s : familiares) {
+            if (!esAdulto(s)) menores++;
+        }
+        return menores;
+    }
 
-    this.cuota = total;
-    this.numAdultos = adultos;
-    this.numMenores = menores;
+    /**
+     * Aplica las reglas de negocio para actualizar el precio.
+     * - 1er adulto: 300€
+     * - 2º adulto: +250€
+     * - Hijos (<18): +100€ cada uno
+     */
+    public void recalcularCuota() {
+        int adultos = 0;
+        int hijos = 0;
 
-    System.out.println("🔄 Recalculando cuota → Adultos: " + adultos + ", Menores: " + menores + ", Total: " + total);
-}
+        // Contamos a todos los miembros (incluyendo al titular si está en la lista)
+        for (Socio s : familiares) {
+            if (esAdulto(s)) adultos++;
+            else hijos++;
+        }
+
+        // Si la lista de familiares no incluye al titular (depende de cómo la cargues),
+        // deberíamos asumir al menos 1 adulto base. 
+        // Asumiremos que la lista 'familiares' contiene a TODOS los vinculados.
+        
+        if (adultos == 0 && hijos == 0) {
+            // Si está vacía, cobramos la cuota base individual
+            this.cuota = 300.0;
+            return;
+        }
+
+        double total = 0.0;
+        
+        // 1er Adulto
+        if (adultos > 0) {
+            total += 300.0;
+            adultos--; // Ya hemos cobrado al primero
+        }
+
+        // 2o Adulto (Pareja)
+        if (adultos > 0) {
+            total += 250.0;
+            adultos--; 
+        }
+
+        // Resto de adultos (si hubiera, aunque el enunciado no lo especifica, los tratamos como hijos o extra)
+        // El enunciado dice: "más las cuotas reducidas de los hijos (100€)".
+        // Asumiremos que cualquier extra paga 100 o que solo hay 2 adultos máx permitidos por lógica de negocio.
+        // Sumamos los hijos:
+        total += (hijos * 100.0);
+        
+        this.cuota = total;
+    }
+
+    private boolean esAdulto(Socio s) {
+        return Period.between(s.getFechaNacimiento(), LocalDate.now()).getYears() >= 18;
+    }
 
     @Override
     public String toString() {
-        return "Inscripcion [id=" + id + ", tipo=" + tipo + ", dni=" + dni +
-               ", familiares=" + (familiares != null ? familiares.size() : 0) +
-               ", adultos=" + numAdultos +
-               ", menores=" + numMenores +
-               ", cuota=" + cuota + "]";
+        return "Inscripcion{id=" + id + ", dni='" + dni + "', tipo=" + tipo + ", cuota=" + cuota + "}";
     }
 }

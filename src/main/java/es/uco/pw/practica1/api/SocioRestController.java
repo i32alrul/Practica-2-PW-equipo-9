@@ -1,17 +1,29 @@
 package es.uco.pw.practica1.api;
 
-import es.uco.pw.practica1.model.domain.inscripcion.Inscripcion;
-import es.uco.pw.practica1.model.domain.inscripcion.TipoInscripcion;
-import es.uco.pw.practica1.model.domain.socio.Socio;
-import es.uco.pw.practica1.model.repository.SocioRepository;
-import es.uco.pw.practica1.model.repository.InscripcionRepository;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import es.uco.pw.practica1.model.domain.inscripcion.Inscripcion;
+import es.uco.pw.practica1.model.domain.inscripcion.TipoInscripcion;
+import es.uco.pw.practica1.model.domain.socio.Socio;
+import es.uco.pw.practica1.model.repository.InscripcionRepository;
+import es.uco.pw.practica1.model.repository.SocioRepository;
 
+/**
+ * Controlador REST para gestionar las operaciones CRUD de los socios.
+ * Proporciona endpoints para obtener, crear, actualizar y eliminar socios,
+ * así como para añadir familiares a una inscripción existente.
+ */
 @RestController
 @RequestMapping(path="/api/socios", produces="application/json")
 public class SocioRestController {
@@ -19,6 +31,12 @@ public class SocioRestController {
     private final SocioRepository socioRepo;
     private final InscripcionRepository inscripcionRepository;
 
+    /**
+     * Constructor que inyecta las dependencias de los repositorios.
+     *
+     * @param socioRepo Repositorio para la gestión de socios.
+     * @param inscripcionRepository Repositorio para la gestión de inscripciones.
+     */
     public SocioRestController(SocioRepository socioRepo,
                                InscripcionRepository inscripcionRepository){
 
@@ -29,12 +47,23 @@ public class SocioRestController {
         this.inscripcionRepository.setSQLQueriesFileName("db/sql.properties");
     }
 
+    /**
+     * Obtiene la lista completa de todos los socios.
+     *
+     * @return Una ResponseEntity con la lista de socios y el estado HTTP 200 (OK).
+     */
     @GetMapping
     public ResponseEntity<List<Socio>> getAllSocios() {
         List<Socio> socios = socioRepo.obtenerSocios();
         return new ResponseEntity<>(socios, HttpStatus.OK);
     }
 
+    /**
+     * Obtiene un socio específico por su DNI.
+     *
+     * @param dni El DNI del socio a buscar.
+     * @return Una ResponseEntity con el socio encontrado y estado 200 (OK), o 404 (Not Found) si no existe.
+     */
     @GetMapping("/{dni}")
     public ResponseEntity<Socio> getSocioByDni(@PathVariable String dni) {
         Socio socio = socioRepo.obtenerSocioPorDni(dni);
@@ -46,6 +75,13 @@ public class SocioRestController {
         return new ResponseEntity<>(socio, HttpStatus.OK);
     }
 
+    /**
+     * Crea un nuevo socio sin inscripción.
+     * El socio se crea con `idInscripcion = 0`.
+     *
+     * @param nuevoSocio El objeto Socio a crear, recibido en el cuerpo de la petición.
+     * @return Una ResponseEntity con el socio creado y estado 201 (Created), o un error si ya existe o falla la inserción.
+     */
     @PostMapping(consumes = "application/json")
     public ResponseEntity<?> createSocio(@RequestBody Socio nuevoSocio) {
 
@@ -69,6 +105,13 @@ public class SocioRestController {
         }
     }
 
+    /**
+     * Añade un nuevo socio como familiar a una inscripción familiar existente.
+     *
+     * @param dniTitular El DNI del titular de la inscripción familiar.
+     * @param nuevoFamiliar El objeto Socio del nuevo familiar a añadir.
+     * @return Una ResponseEntity con el familiar creado y estado 201 (Created), o un error si las validaciones fallan.
+     */
     @PostMapping(path="/{dniTitular}/familiar", consumes="application/json")
     public ResponseEntity<?> addFamiliar(
             @PathVariable String dniTitular,
@@ -101,14 +144,16 @@ public class SocioRestController {
             return new ResponseEntity<>("Error insertando socio", HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
-        inscripcion.setFamiliares(
-                socioRepo.getSociosByInscripcionId(idInscripcion)
-        );
-        inscripcion.recalcularCuota();
-        inscripcionRepository.updateInscripcion(inscripcion);
-
         return new ResponseEntity<>(nuevoFamiliar, HttpStatus.CREATED);
     }
+
+    /**
+     * Actualiza parcialmente los datos de un socio existente.
+     *
+     * @param dni El DNI del socio a actualizar.
+     * @param cambios Un objeto Socio con los campos a modificar.
+     * @return Una ResponseEntity con el socio actualizado y estado 200 (OK), o un error si no se encuentra o falla la actualización.
+     */
     @PatchMapping(path = "/{dni}", consumes = "application/json")
     public ResponseEntity<?> actualizarSocioParcial(
             @PathVariable String dni,
@@ -136,6 +181,13 @@ public class SocioRestController {
 
         return new ResponseEntity<>(actual, HttpStatus.OK);
     }
+
+    /**
+     * Elimina un socio del sistema.
+     *
+     * @param dni El DNI del socio a eliminar.
+     * @return Una ResponseEntity con estado 204 (No Content) si se elimina, o un error si no se encuentra o tiene una inscripción activa.
+     */
     @DeleteMapping("/{dni}")
     public ResponseEntity<?> eliminarSocio(@PathVariable String dni) {
 

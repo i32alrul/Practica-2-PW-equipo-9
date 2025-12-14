@@ -10,126 +10,96 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.ModelAndView;
 
 import es.uco.pw.practica1.model.domain.reserva.Reserva;
-import es.uco.pw.practica1.model.domain.patron.Patron;
+import es.uco.pw.practica1.model.domain.embarcaciones.Embarcacion; // <--- Cambio importante
 import es.uco.pw.practica1.model.domain.socio.Socio;
 import es.uco.pw.practica1.model.repository.ReservaRepository;
-import es.uco.pw.practica1.model.repository.PatronRepository;
+import es.uco.pw.practica1.model.repository.EmbarcacionRepository; // <--- Cambio importante
 import es.uco.pw.practica1.model.repository.SocioRepository;
 
 /**
  * Controlador responsable de gestionar la inserción de nuevas reservas.
- * 
- * Proporciona los endpoints para:
- * <ul>
- *   <li>Mostrar el formulario de creación de reservas.</li>
- *   <li>Procesar la inserción de una nueva reserva.</li>
- * </ul>
- * 
- * Utiliza los repositorios de {@link Reserva}, {@link Patron} y {@link Socio}
- * para interactuar con la capa de datos.
+ * ACTUALIZADO: Adaptado para vincular reservas a EMBARCACIONES en lugar de Patrones.
  */
 @Controller
 public class InsertarReservaController {
 
     private final ReservaRepository reservaRepository;
-    private final PatronRepository patronRepository;
+    private final EmbarcacionRepository embarcacionRepository; // <--- Ahora usamos este repo
     private final SocioRepository socioRepository;
 
-    /**
-     * Constructor del controlador.
-     * 
-     * @param reservaRepository Repositorio para gestionar reservas.
-     * @param patronRepository  Repositorio para acceder a patrones.
-     * @param socioRepository   Repositorio para acceder a socios.
-     */
     public InsertarReservaController(ReservaRepository reservaRepository,
-                                     PatronRepository patronRepository,
+                                     EmbarcacionRepository embarcacionRepository,
                                      SocioRepository socioRepository) {
         this.reservaRepository = reservaRepository;
-        this.patronRepository = patronRepository;
+        this.embarcacionRepository = embarcacionRepository;
         this.socioRepository = socioRepository;
     }
 
     /**
      * Muestra el formulario para insertar una nueva reserva.
-     * 
-     * Se cargan las listas de patrones y socios disponibles para mostrar en los
-     * campos seleccionables del formulario.
-     *
-     * @return Vista del formulario de inserción de reservas con los datos necesarios.
+     * Carga la lista de EMBARCACIONES y Socios.
      */
     @GetMapping("/insertarReserva")
     public ModelAndView mostrarFormulario() {
         ModelAndView mv = new ModelAndView("insertarReservaView");
         mv.addObject("reserva", new Reserva());
 
-        // Añadir listas de patrones y socios a la vista
-        List<Patron> patrones = patronRepository.obtenerPatrones();
+        // Añadir listas de embarcaciones y socios a la vista
+        List<Embarcacion> embarcaciones = embarcacionRepository.obtenerEmbarcaciones();
         List<Socio> socios = socioRepository.obtenerSocios();
 
-        mv.addObject("patrones", patrones);
+        mv.addObject("embarcaciones", embarcaciones); // <--- Enviamos barcos
         mv.addObject("socios", socios);
 
         return mv;
     }
 
     /**
-     * Procesa los datos enviados desde el formulario de inserción de reserva.
-     * 
-     * Valida que:
-     * <ul>
-     *   <li>La fecha no sea anterior al día actual.</li>
-     *   <li>El patrón asociado exista.</li>
-     * </ul>
-     * 
-     * Si las validaciones son correctas:
-     * <ul>
-     *   <li>Calcula el precio de la reserva.</li>
-     *   <li>Intenta insertar la reserva en el repositorio.</li>
-     * </ul>
-     *
-     * @param reserva Objeto {@link Reserva} cargado automáticamente desde el formulario.
-     * @return Vista con el resultado del proceso (éxito o error).
+     * Procesa la inserción de la reserva.
      */
     @PostMapping("/insertarReserva")
     public ModelAndView insertarReserva(@ModelAttribute("reserva") Reserva reserva) {
         ModelAndView mv = new ModelAndView("insertarReservaView");
 
-        // Recargar listas para evitar perder campos en la vista
-        mv.addObject("patrones", patronRepository.obtenerPatrones());
+        // Recargar listas para que el formulario no se rompa si hay error
+        mv.addObject("embarcaciones", embarcacionRepository.obtenerEmbarcaciones());
         mv.addObject("socios", socioRepository.obtenerSocios());
 
         try {
-            // Validación de fecha
-            if (reserva.getFechaReserva().isBefore(LocalDate.now())) {
+            // 1. Validación de fecha
+            if (reserva.getFechaReserva() == null || reserva.getFechaReserva().isBefore(LocalDate.now())) {
                 mv.addObject("mensaje", "⚠️ La fecha de reserva no puede ser anterior a hoy.");
                 return mv;
             }
 
-            // Validación del patrón asociado
-            if (!patronRepository.existePatron(reserva.getPatron())) {
-                mv.addObject("mensaje", "⚠️ El patrón con DNI " + reserva.getPatron() + " no existe.");
+            // 2. Validación de barco seleccionado
+            if (reserva.getMatriculaEmbarcacion() == null || reserva.getMatriculaEmbarcacion().isEmpty()) {
+                mv.addObject("mensaje", "⚠️ Debes seleccionar una embarcación.");
                 return mv;
             }
 
-            // Calcular el precio antes de guardar
-            reserva.calcularPrecio();
+            // 3. Validación de socio seleccionado
+            if (reserva.getDniSocio() == null || reserva.getDniSocio().isEmpty()) {
+                mv.addObject("mensaje", "⚠️ Debes seleccionar un socio.");
+                return mv;
+            }
 
-            // Insertar la reserva
+            // 4. Calcular precio e insertar
+            reserva.calcularPrecio();
             boolean exito = reservaRepository.addReserva(reserva);
 
             if (exito) {
-                mv.addObject("mensaje", "✅ Reserva insertada correctamente. Precio: " + reserva.getPrecio() + " €");
-                mv.addObject("reserva", new Reserva()); // Reset del formulario
+                mv.addObject("mensaje", "✅ Reserva guardada con éxito. Precio: " + reserva.getPrecio() + " €");
+                mv.addObject("reserva", new Reserva()); // Limpiar formulario
             } else {
-                mv.addObject("mensaje", "⚠️ No se pudo insertar la reserva (verifica los datos).");
+                mv.addObject("mensaje", "⚠️ Error al guardar en base de datos. Verifica si el barco ya está ocupado.");
             }
 
         } catch (Exception e) {
-            mv.addObject("mensaje", "❌ Error al insertar la reserva: " + e.getMessage());
+            e.printStackTrace();
+            mv.addObject("mensaje", "❌ Error técnico: " + e.getMessage());
         }
 
         return mv;
     }
-
 }

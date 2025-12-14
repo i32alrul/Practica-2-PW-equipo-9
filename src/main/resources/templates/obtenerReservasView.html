@@ -46,19 +46,20 @@
                 <th>Propósito</th>
                 <th>Patrón a Cargo</th>
                 <th>Socio</th>
-                <th>Precio (€)</th> <!-- 💰 Nueva columna -->
+                <th>Precio (€)</th> 
             </tr>
         </thead>
         <tbody>
             <tr th:each="reserva : ${reservas}">
-                <td th:text="${reserva.id}"></td>
-                <td th:text="${reserva.fechaReserva}"></td>
-                <td th:text="${reserva.plazas}"></td>
-                <td th:text="${reserva.proposito}"></td>
-                <td th:text="${reserva.patron}"></td>
-                <td th:text="${reserva.dniSocio}"></td>
-                <td th:text="${#numbers.formatDecimal(reserva.precio, 1, 2)}"></td> <!-- ✅ Formato con dos decimales -->
-            </tr>
+            <td th:text="${reserva.id}"></td>
+            <td th:text="${reserva.fechaReserva}"></td>
+            <td th:text="${reserva.plazas}"></td>
+            <td th:text="${reserva.proposito}"></td>
+            <td th:text="${reserva.matriculaEmbarcacion}"></td> <!-- 🚤 Corregido -->
+            <td th:text="${reserva.dniSocio}"></td> <!-- 🧑‍🤝‍🧑 Corregido -->
+            <td th:text="${#numbers.formatDecimal(reserva.precio, 1, 2)}"></td>
+        </tr>
+
             <tr th:if="${#lists.isEmpty(reservas)}">
                 <td colspan="7" style="text-align: center; color: gray;">No hay reservas registradas.</td>
             </tr>

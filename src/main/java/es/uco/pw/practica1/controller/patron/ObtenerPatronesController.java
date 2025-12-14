@@ -13,28 +13,25 @@ import es.uco.pw.practica1.model.domain.patron.Patron;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 
 /**
- * Controlador encargado de la recuperación y visualización 
- * de todos los patrones registrados en el sistema.
- *
- * <p>Este controlador consulta la base de datos mediante el
- * {@link PatronRepository} y construye una vista donde se muestran
- * los patrones disponibles. La operación no requiere parámetros y
- * se utiliza principalmente con fines de administración y consulta.</p>
+ * Controlador para gestionar la visualización de los patrones existentes.
+ * <p>
+ * Proporciona una vista que lista todos los patrones registrados en el sistema,
+ * obteniendo los datos a través del repositorio correspondiente.
+ * </p>
  */
 @Controller
 public class ObtenerPatronesController {
 
+    /** Repositorio para la gestión de datos de patrones. */
     private final PatronRepository patronRepository;
+    
+    /** Logger para registrar información sobre las operaciones del controlador. */
     private static final Logger logger = LoggerFactory.getLogger(ObtenerPatronesController.class);
 
     /**
-     * Crea el controlador e inicializa el repositorio de patrones.
+     * Constructor que inyecta la dependencia del repositorio de patrones.
      *
-     * <p>Este repositorio utiliza un archivo de propiedades SQL que
-     * contiene las consultas necesarias para acceder a la información,
-     * el cual se configura explícitamente en el constructor.</p>
-     *
-     * @param patronRepository Repositorio responsable de la gestión de patrones.
+     * @param patronRepository Repositorio para interactuar con los datos de patrones.
      */
     public ObtenerPatronesController(PatronRepository patronRepository) {
         this.patronRepository = patronRepository;
@@ -43,15 +40,14 @@ public class ObtenerPatronesController {
     }
 
     /**
-     * GET: Obtiene la lista completa de patrones existentes en la base de datos.
+     * Maneja la solicitud GET para mostrar todos los patrones.
+     * <p>
+     * Obtiene la lista completa de patrones desde el repositorio y la pasa a la vista.
+     * Se asegura de que la lista no sea nula para evitar errores en la renderización.
+     * </p>
      *
-     * <p>Tras la recuperación, la lista se añade al modelo bajo la clave "patrones"
-     * para que pueda ser mostrada en la vista correspondiente. En caso de no
-     * recibir una lista válida (null), se asigna una lista vacía para evitar errores
-     * de renderizado en la interfaz.</p>
-     *
-     * @return ModelAndView configurado con la vista "obtenerPatronesView"
-     *         y la lista de patrones obtenida.
+     * @return Un {@link ModelAndView} que contiene la vista {@code obtenerPatronesView}
+     *         y la lista de patrones.
      */
     @GetMapping("/verPatrones")
     public ModelAndView obtenerPatrones() {
@@ -73,15 +69,5 @@ public class ObtenerPatronesController {
 
         return modelAndView;
     }
-
-    /**
-     * Punto destinado a manejo de errores asociado a esta vista.
-     *
-     * <p>Actualmente no implementa lógica adicional, pero sirve como
-     * extensión natural para posibles redirecciones, mensajes de error
-     * o control de excepciones específicas relacionadas con la gestión
-     * de patrones.</p>
-     */
-    // (Método de manejo de errores pendiente de implementación)
 
 }

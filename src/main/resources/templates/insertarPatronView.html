@@ -34,7 +34,7 @@
         <h1>⛵ Registrar Nuevo Patrón</h1>
 
         <!-- ============================
-             🟢 MENSAJE DE ÉXITO
+              MENSAJE DE ÉXITO
         ============================ -->
         <div th:if="${tipoExito == true}" class="success-section">
             <h3>✅ Patrón Registrado Correctamente</h3>
@@ -55,7 +55,7 @@
         </div>
 
         <!-- ============================
-             ❌ ERROR EN EL DNI
+              ERROR EN EL DNI
         ============================ -->
         <div th:if="${tipoError == 'dni'}" class="error-section">
             <h3>❌ Error: DNI Duplicado o Inválido</h3>
@@ -80,7 +80,7 @@
         </div>
 
         <!-- ============================
-             ❌ ERROR EN EL TÍTULO DE PATRÓN
+              ERROR EN EL TÍTULO DE PATRÓN
         ============================ -->
         <div th:if="${tipoError == 'expiracionTituloPatron'}" class="error-section">
             <h3>❌ Error: Título de Patrón Inválido o Expirado</h3>
@@ -116,7 +116,7 @@
 
 
         <!-- ============================
-             ✏️ FORMULARIO (POR DEFECTO)
+              FORMULARIO (POR DEFECTO)
         ============================ -->
         <div th:if="${tipoError == null and tipoExito != true}">
             <form th:action="@{/insertarPatron}" method="post">

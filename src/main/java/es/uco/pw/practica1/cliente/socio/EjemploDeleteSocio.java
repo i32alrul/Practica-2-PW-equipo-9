@@ -1,10 +1,25 @@
-package es.uco.pw.practica1.cliente;
+package es.uco.pw.practica1.cliente.socio;
 
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+/**
+ * Cliente de ejemplo para demostrar cómo eliminar un socio a través de la API REST.
+ * <p>
+ * Se realizan pruebas para tres escenarios:
+ * <ol>
+ *     <li>Eliminar un socio que existe y no tiene inscripción.</li>
+ *     <li>Intentar eliminar un socio con una inscripción activa (esperando un conflicto).</li>
+ *     <li>Intentar eliminar un socio que no existe.</li>
+ * </ol>
+ * </p>
+ */
 public class EjemploDeleteSocio {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();
@@ -14,7 +29,7 @@ public class EjemploDeleteSocio {
         try {
             System.out.println("==== DELETE 1: Socio sin inscripción ====");
 
-            String dni = "44444444Z";   // debe existir y tener idInscripcion = 0
+            String dni = "99661192F";   // debe existir y tener idInscripcion = 0
 
             rest.delete(baseURL + "/{dni}", dni);
             System.out.println("Socio eliminado con éxito.");
@@ -28,7 +43,7 @@ public class EjemploDeleteSocio {
         try {
             System.out.println("==== DELETE 2: Socio con inscripción activa ====");
 
-            String dni = "05319075A";   // este tiene inscripción familiar
+            String dni = "94059622H";   // este tiene inscripción familiar
 
             rest.delete(baseURL + "/{dni}", dni);
 

@@ -48,15 +48,16 @@
             </tr>
         </thead>
         <tbody>
+            <tbody>
             <tr th:each="patron : ${patrones}">
                 <td th:text="${patron.dni}">DNI</td>
                 <td th:text="${patron.nombre}">Nombre</td>
                 <td th:text="${patron.apellidos}">Apellidos</td>
-                <td th:text="${patron.fechanacimiento}">Fecha</td>
+                <td th:text="${patron.fechaNacimiento}">Fecha</td>
                 <td th:text="${patron.expiracionTituloPatron}">Expiración</td>
-                    </form>
-                </td>
             </tr>
+        </tbody>
+
         </tbody>
     </table>
 

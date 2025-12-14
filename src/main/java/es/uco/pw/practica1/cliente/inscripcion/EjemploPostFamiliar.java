@@ -1,4 +1,4 @@
-package es.uco.pw.practica1.cliente;
+package es.uco.pw.practica1.cliente.inscripcion;
 
 import java.time.LocalDate;
 
@@ -7,8 +7,16 @@ import org.springframework.web.client.RestTemplate;
 
 import es.uco.pw.practica1.model.domain.socio.Socio;
 
+/**
+ * Cliente de ejemplo para demostrar cómo añadir un nuevo socio (familiar)
+ * a una inscripción existente a través de la API REST.
+ */
 public class EjemploPostFamiliar {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();
@@ -17,7 +25,7 @@ public class EjemploPostFamiliar {
         // ============================
         // 1️ DNI del titular EXISTENTE
         // ============================
-        String dniTitular = "05319075A";   // <-- CAMBIA ESTO por un DNI válido de tu BD
+        String dniTitular = "79839636N";   
 
         // ============================
         // 2️ Crear familiar nuevo
@@ -29,7 +37,7 @@ public class EjemploPostFamiliar {
                 "Calle Luna 12",
                 LocalDate.of(2015, 5, 6),  // fecha nacimiento
                 LocalDate.now(),           // fecha inscripción
-                0                          // idInscripcion lo rellena el servidor
+                0                   // idInscripcion lo rellena el servidor
         );
 
         try {

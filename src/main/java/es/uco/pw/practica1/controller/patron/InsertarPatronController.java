@@ -12,17 +12,20 @@ import es.uco.pw.practica1.model.domain.patron.Patron;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 
 /**
- * Controlador para insertar nuevos patrones en el sistema.
- * <p>Proporciona métodos para mostrar el formulario de registro y
- * para procesar la inserción validando datos de entrada.</p>
+ * Controlador para gestionar la inserción de nuevos patrones en el sistema.
+ * <p>
+ * Proporciona métodos para mostrar el formulario de registro y para procesar
+ * la inserción, validando todos los datos de entrada como DNI, edad y fecha
+ * de expiración del título.
+ * </p>
  */
 @Controller
 public class InsertarPatronController {
 
-    private PatronRepository patronRepository;
+    private final PatronRepository patronRepository;
 
     /**
-     * Constructor que inyecta el repositorio de patrones.
+     * Constructor que inyecta la dependencia del repositorio de patrones.
      * 
      * @param repository Repositorio de acceso a datos de patrón
      */
@@ -31,9 +34,11 @@ public class InsertarPatronController {
         this.patronRepository.setSQLQueriesFileName("db/sql.properties");
     }
 
-    /* ============================================================
-       1️⃣ MOSTRAR FORMULARIO INICIAL
-       ============================================================ */
+    /**
+     * Muestra el formulario inicial para registrar un nuevo patrón.
+     * @param model El modelo de Spring para pasar datos a la vista.
+     * @return El nombre de la vista {@code insertarPatronView} a renderizar.
+     */
     @GetMapping("/insertarPatron")
     public String mostrarFormularioInsertar(Model model) {
         // Inicializamos variables para evitar errores en la vista Thymeleaf
@@ -43,9 +48,21 @@ public class InsertarPatronController {
         return "insertarPatronView"; // Nombre de la vista HTML
     }
 
-    /* ============================================================
-       2️⃣ PROCESAR INSERCIÓN DE PATRÓN
-       ============================================================ */
+    /**
+     * Procesa la solicitud para insertar un nuevo patrón.
+     * <p>
+     * Normaliza y valida todos los campos del formulario. Si hay errores,
+     * devuelve a la misma vista mostrando un mensaje. Si todo es correcto,
+     * inserta el patrón y muestra un mensaje de éxito.
+     * </p>
+     * @param dni DNI del nuevo patrón.
+     * @param nombre Nombre del nuevo patrón.
+     * @param apellidos Apellidos del nuevo patrón.
+     * @param fechaNacimiento Fecha de nacimiento en formato "YYYY-MM-DD".
+     * @param expiracionTituloPatron Fecha de expiración del título en formato "YYYY-MM-DD".
+     * @param model El modelo de Spring para pasar datos a la vista.
+     * @return El nombre de la vista {@code insertarPatronView} con el resultado de la operación.
+     */
     @PostMapping("/insertarPatron")
     public String insertarPatron(
         @RequestParam("dni") String dni,
@@ -142,12 +159,13 @@ public class InsertarPatronController {
         ---------------------------------------------------------- */
         try {
             Patron patron = new Patron(
-                nombre,
-                apellidos,
-                dni,
-                fechaNac,
-                fechaExp
-            );
+                    dni,        //DNI
+                    nombre,     // Nombre
+                    apellidos,  // Apellidos
+                    fechaNac,   // Fecha nacimiento
+                    fechaExp    // Fecha expiración título
+                );
+
 
             boolean exito = patronRepository.addPatron(patron);
 
@@ -167,12 +185,11 @@ public class InsertarPatronController {
         return "insertarPatronView";
     }
 
-    /* ============================================================
-       MÉTODOS AUXILIARES
-       ============================================================ */
-
     /**
-     * Valida el formato de un DNI español y la letra correspondiente.
+     * Valida si un DNI español tiene el formato y la letra correctos.
+     *
+     * @param dni El DNI a validar.
+     * @return {@code true} si el DNI es válido, {@code false} en caso contrario.
      */
     private boolean esDniValido(String dni) {
         if (!dni.matches("\\d{8}[A-Z]")) return false;
@@ -182,7 +199,13 @@ public class InsertarPatronController {
     }
 
     /**
-     * Comprueba que la edad es mayor de 18 y no menor a 1940.
+     * Comprueba si la fecha de nacimiento corresponde a una edad válida para un patrón.
+     * <p>
+     * La edad se considera válida si la persona es mayor de 18 años y no ha nacido
+     * antes del año 1940.
+     * </p>
+     * @param fechaNacimiento La fecha de nacimiento a validar.
+     * @return {@code true} si la edad es válida, {@code false} en caso contrario.
      */
     private boolean esEdadValida(LocalDate fechaNacimiento) {
         boolean mayor18 = fechaNacimiento.plusYears(18).isBefore(LocalDate.now());
@@ -191,7 +214,10 @@ public class InsertarPatronController {
     }
 
     /**
-     * Comprueba que la fecha de expiración del título es posterior a hoy.
+     * Valida que la fecha de expiración del título sea posterior a la fecha actual.
+     *
+     * @param expiracionTituloPatron La fecha de expiración a validar.
+     * @return {@code true} si la fecha es válida y futura, {@code false} en caso contrario.
      */
     private boolean esTituloValido(LocalDate expiracionTituloPatron) {
         return expiracionTituloPatron != null && expiracionTituloPatron.isAfter(LocalDate.now());

@@ -5,6 +5,7 @@
     <title>Crear Alquiler - Club Náutico</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
+
 <body>
 <header>
     <div class="container header-container">
@@ -28,53 +29,85 @@
 </header>
 
 <main>
-    <div class="container">
-        <h1>🎟️ Crear Nuevo Alquiler</h1>
+<div class="container">
+    <h1>🎟️ Crear Nuevo Alquiler</h1>
 
-        <div th:if="${mensaje}">
-            <p th:text="${mensaje}" style="color: green; font-weight: bold;"></p>
-        </div>
-
-        <form th:action="@{/insertarAlquiler}" th:object="${alquiler}" method="post">
-
-            <div>
-                <label for="dniSocio">DNI del Socio:</label>
-                <input type="text" id="dniSocio" th:field="*{dniSocio}" required />
-            </div>
-
-            <div>
-                <label for="matriculaEmbarcacion">Matrícula de la Embarcación:</label>
-                <input type="text" id="matriculaEmbarcacion" th:field="*{matriculaEmbarcacion}" required />
-            </div>
-
-            <div>
-                <label for="fechaInicio">Fecha de inicio:</label>
-                <input type="date" id="fechaInicio" th:field="*{fechaInicio}" required />
-            </div>
-
-            <div>
-                <label for="fechaFin">Fecha de fin:</label>
-                <input type="date" id="fechaFin" th:field="*{fechaFin}" required />
-            </div>
-
-            <div>
-                <label for="numPersonas">Número de personas:</label>
-                <input type="number" id="numPersonas" th:field="*{numPersonas}" min="1" required />
-            </div>
-
-            <div style="margin-top: 15px;">
-                <button type="submit">Guardar Alquiler</button>
-            </div>
-        </form>
-
-        <div class="acciones">
-            <a href="/home">Volver al inicio</a>
-            <br>
-            <a href="/verAlquileres">Ver alquileres</a>
-        </div>
+    <div th:if="${mensaje}">
+        <p th:text="${mensaje}"
+           style="color: red; font-weight: bold;"></p>
     </div>
+
+    <form th:action="@{/insertarAlquiler}" th:object="${alquiler}" method="post" class="form-box">
+
+        <!-- SOCIO TITULAR -->
+        <label for="dniSocio">Socio Titular:</label>
+        <select id="dniSocio" th:field="*{dniSocio}" required>
+            <option value="">Seleccione un socio</option>
+            <option th:each="s : ${socios}"
+                    th:value="${s.dni}"
+                    th:text="${s.nombre + ' ' + s.apellidos}">
+            </option>
+        </select>
+
+        <!-- FECHA INICIO -->
+        <label for="fechaInicio">Fecha Inicio:</label>
+        <input type="date"
+            id="fechaInicio"
+            th:field="*{fechaInicio}"
+            required />
+
+        <!-- FECHA FIN -->
+        <label for="fechaFin">Fecha Fin:</label>
+        <input type="date"
+            id="fechaFin"
+            th:field="*{fechaFin}"
+            required />
+
+        <!-- BOTÓN PARA BUSCAR EMBARCACIONES -->
+        <button type="submit" name="buscar" value="true" class="btn-warning">
+            🔍 Buscar embarcaciones
+        </button>
+
+        <!-- EMBARCACIONES DISPONIBLES -->
+        <label>Embarcación disponible:</label>
+        <select id="matriculaEmbarcacion"
+                th:field="*{matriculaEmbarcacion}"
+                required
+                th:disabled="${#lists.isEmpty(embarcacionesDisponibles)}">
+
+            <option value="">Seleccione una embarcación</option>
+
+            <option th:each="e : ${embarcacionesDisponibles}"
+                    th:value="${e.matricula}"
+                    th:text="${e.nombre + ' | ' + e.tipo + ' | Plazas: ' + e.numPlazas}">
+            </option>
+        </select>
+
+        <!-- PASAJEROS -->
+        <label>Pasajeros (opcional):</label>
+        <select name="pasajeros" multiple size="4">
+            <option th:each="s : ${socios}"
+                    th:value="${s.dni}"
+                    th:text="${s.nombre + ' ' + s.apellidos}">
+            </option>
+        </select>
+        <small>Pulsa Ctrl (Windows) o Cmd (Mac) para seleccionar varios</small>
+
+        <!-- BOTÓN FINAL -->
+
+        <button type="submit" class="btn-primary" name="guardar" value="true"
+                th:disabled="${#lists.isEmpty(embarcacionesDisponibles)}">
+            Guardar Alquiler
+        </button>
+        </form>
+         <!-- Acciones -->
+            <div class="acciones mt-4">
+                <a href="/verAlquileres" class="btn-main">➕ Ver Alquileres</a>
+                <a href="/home" class="btn-main">🏠 Volver al inicio</a>
+            </div>
+    </form>
+</div>
 </main>
 
 </body>
 </html>
-

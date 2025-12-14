@@ -1,46 +1,39 @@
 package es.uco.pw.practica1.model.domain.alquiler;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 public class Alquiler {
 
     private int id;
-    private String titular;
     private String dniSocio;
     private String matriculaEmbarcacion;
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
-    private int numPersonas;
     private double precio;
+    private List<String> pasajeros;
 
-    //  Constructor vacío (necesario para Spring/Thymeleaf)
     public Alquiler() {}
 
-    //  Constructor completo
-    public Alquiler(int id, String titular, String dniSocio, String matriculaEmbarcacion,
-                    LocalDate fechaInicio, LocalDate fechaFin, int numPersonas) {
+    public Alquiler(int id, String dniSocio, String matriculaEmbarcacion,
+                    LocalDate fechaInicio, LocalDate fechaFin) {
         this.id = id;
-        this.titular = titular;
         this.dniSocio = dniSocio;
         this.matriculaEmbarcacion = matriculaEmbarcacion;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
-        this.numPersonas = numPersonas;
+        
         calcularPrecio();
     }
 
-    //  Constructor sin id (para nuevos registros)
-    public Alquiler(String titular, String dniSocio, String matriculaEmbarcacion,
-                    LocalDate fechaInicio, LocalDate fechaFin, int numPersonas) {
-        this(0, titular, dniSocio, matriculaEmbarcacion, fechaInicio, fechaFin, numPersonas);
+    public Alquiler(String dniSocio, String matriculaEmbarcacion,
+                    LocalDate fechaInicio, LocalDate fechaFin) {
+        this(0, dniSocio, matriculaEmbarcacion, fechaInicio, fechaFin);
     }
 
-    // === Getters y Setters ===
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
-
-    public String getTitular() { return titular; }
-    public void setTitular(String titular) { this.titular = titular; }
 
     public String getDniSocio() { return dniSocio; }
     public void setDniSocio(String dniSocio) { this.dniSocio = dniSocio; }
@@ -54,25 +47,41 @@ public class Alquiler {
     public LocalDate getFechaFin() { return fechaFin; }
     public void setFechaFin(LocalDate fechaFin) { this.fechaFin = fechaFin; }
 
-    public int getNumPersonas() { return numPersonas; }
-    public void setNumPersonas(int numPersonas) { this.numPersonas = numPersonas; }
-
     public double getPrecio() { return precio; }
     public void setPrecio(double precio) { this.precio = precio; }
-
-    // === Método auxiliar ===
-    public void calcularPrecio() {
-        if (fechaInicio != null && fechaFin != null && numPersonas > 0) {
-            long dias = java.time.temporal.ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1;
-            this.precio = dias * numPersonas * 20.0; // 💶 20 €/persona/día
-        } else {
-            this.precio = 0.0;
-        }
+    public List<String> getPasajeros() {
+        return pasajeros;
     }
+
+    public void setPasajeros(List<String> pasajeros) {
+        this.pasajeros = pasajeros;
+    }
+
+    public void calcularPrecio() {
+    if (fechaInicio != null && fechaFin != null) {
+
+        long dias = ChronoUnit.DAYS.between(fechaInicio, fechaFin) + 1;
+
+        if (dias <= 0) dias = 1; // seguridad
+
+        int totalPersonas = 1; // titular
+
+        if (pasajeros != null) {
+            totalPersonas += pasajeros.size();
+        }
+
+        this.precio = dias * totalPersonas * 20.0;
+    }
+}
 
     @Override
     public String toString() {
-        return String.format("Alquiler{id=%d, titular='%s', dni='%s', matricula='%s', inicio=%s, fin=%s, personas=%d, precio=%.2f}",
-                id, titular, dniSocio, matriculaEmbarcacion, fechaInicio, fechaFin, numPersonas, precio);
+        return "Alquiler{id=" + id +
+                ", dniSocio='" + dniSocio + '\'' +
+                ", matriculaEmbarcacion='" + matriculaEmbarcacion + '\'' +
+                ", fechaInicio=" + fechaInicio +
+                ", fechaFin=" + fechaFin +
+                ", precio=" + precio +
+                '}';
     }
 }

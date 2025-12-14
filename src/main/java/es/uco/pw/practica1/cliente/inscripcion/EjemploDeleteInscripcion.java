@@ -1,19 +1,27 @@
-package es.uco.pw.practica1.cliente;
+package es.uco.pw.practica1.cliente.inscripcion;
 
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
+/**
+ * Cliente de ejemplo para demostrar cómo eliminar una inscripción a través de la API REST,
+ * identificándola por el DNI de su titular.
+ */
 public class EjemploDeleteInscripcion {
 
+    /**
+     * Método principal que ejecuta el cliente de ejemplo.
+     * @param args Argumentos de la línea de comandos (no se utilizan).
+     */
     public static void main(String[] args) {
 
         RestTemplate rest = new RestTemplate();
         String baseURL = "http://localhost:8080/api/inscripciones";
 
-        // DELETE válida: borrar la inscripción cuyo titular es 24976016V
-        System.out.println("==== DELETE 1: Eliminar inscripción del titular 24976016V ====");
+        // DELETE válida: borrar la inscripción cuyo titular es 46870613V
+        System.out.println("==== DELETE 1: Eliminar inscripción del titular 46870613V ====");
         try {
-            rest.delete(baseURL + "/{dniTitular}", "24976016V");
+            rest.delete(baseURL + "/{dniTitular}", "46870613V");
             System.out.println("✔️ Eliminada correctamente.");
         } catch (HttpClientErrorException e) {
             System.out.println("❌ " + e.getStatusCode() + " " + e.getResponseBodyAsString());

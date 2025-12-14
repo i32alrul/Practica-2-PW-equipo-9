@@ -55,14 +55,15 @@
                     <input type="text" id="proposito" th:field="*{proposito}" required />
                 </div>
 
-                <!-- Selector de patrón -->
+                <!-- Selector de matriculaEmbarcación -->
                 <div class="form-group">
-                    <label for="patron">Patrón a Cargo:</label>
-                    <select id="patron" th:field="*{patron}" required>
-                        <option value="" disabled selected>-- Selecciona un patrón --</option>
-                        <option th:each="p : ${patrones}" 
-                                th:value="${p.dni}" 
-                                th:text="${p.nombre + ' ' + p.apellidos}">
+                    <label for="matriculaEmbarcacion">Embarcación:</label>
+                    <select id="matriculaEmbarcacion" th:field="*{matriculaEmbarcacion}" required>
+                        <option value="" disabled selected>-- Selecciona una embarcación --</option>
+                        
+                        <option th:each="barco : ${embarcaciones}" 
+                                th:value="${barco.matricula}" 
+                                th:text="${barco.nombre + ' (' + barco.tipo + ') - Capacidad: ' + barco.numPlazas}">
                         </option>
                     </select>
                 </div>

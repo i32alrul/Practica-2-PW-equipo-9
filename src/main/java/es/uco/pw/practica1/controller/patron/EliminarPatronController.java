@@ -8,23 +8,36 @@ import org.springframework.web.servlet.ModelAndView;
 import es.uco.pw.practica1.model.repository.PatronRepository;
 
 /**
- * Controlador para eliminar patrones.
+ * Controlador para gestionar la eliminación de patrones del sistema.
+ * <p>
+ * Este controlador recibe una solicitud para eliminar un patrón por su DNI,
+ * valida el formato del DNI y procede a la eliminación a través del repositorio.
+ * </p>
  */
 @Controller
 public class EliminarPatronController {
 
+    /** Repositorio para la gestión de datos de patrones. */
     private final PatronRepository patronRepository;
 
+    /**
+     * Constructor que inyecta la dependencia del repositorio de patrones.
+     *
+     * @param patronRepository Repositorio para interactuar con los datos de patrones.
+     */
     public EliminarPatronController(PatronRepository patronRepository) {
         this.patronRepository = patronRepository;
         this.patronRepository.setSQLQueriesFileName("db/sql.properties");
     }
 
     /**
-     * Elimina un patrón por su DNI y muestra el resultado.
+     * Procesa la solicitud para eliminar un patrón por su DNI.
+     * <p>
+     * Valida el DNI, intenta eliminar el patrón y muestra un mensaje con el resultado.
+     * </p>
      *
-     * @param dni DNI del patrón a eliminar.
-     * @return vista con el mensaje del resultado.
+     * @param dni El DNI del patrón a eliminar.
+     * @return Un {@link ModelAndView} con la vista de resultado y un mensaje informativo.
      */
     @PostMapping("/eliminarPatron")
     public ModelAndView eliminarPatron(@RequestParam("dni") String dni) {
@@ -54,7 +67,10 @@ public class EliminarPatronController {
     }
 
     /**
-     * Comprueba si el DNI es válido.
+     * Valida si un DNI español tiene el formato y la letra correctos.
+     *
+     * @param dni El DNI a validar.
+     * @return {@code true} si el DNI es válido, {@code false} en caso contrario.
      */
     private boolean esDniValido(String dni) {
         if (!dni.matches("\\d{8}[A-Z]")) {
