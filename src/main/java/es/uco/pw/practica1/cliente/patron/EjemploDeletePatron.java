@@ -57,7 +57,7 @@ public class EjemploDeletePatron {
             System.out.println("\n==== DELETE 3: Eliminar patrón vinculado a una embarcación ====");
 
             // Asegúrate de que este DNI exista y SÍ esté asignado a una embarcación
-            String dniVinculado = "38449667S"; 
+            String dniVinculado = "14614836S"; 
 
             rest.delete(baseURL + "/{dni}", dniVinculado);
             System.out.println(" Patrón con DNI " + dniVinculado + " eliminado con éxito (esto no debería pasar).");

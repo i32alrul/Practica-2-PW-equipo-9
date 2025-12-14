@@ -27,7 +27,7 @@ public class EjemploPatchFecha {
 
         // FECHA NUEVA: Debe ser POSTERIOR a la que tiene la reserva ahora mismo.
         // Si la original es 2026-02-02, probamos con 2026-03-01.
-        String nuevaFecha = "2027-03-01"; 
+        String nuevaFecha = "2027-03-02"; 
 
         System.out.println("==== PATCH: Cambiando fecha de la reserva ID " + idReserva + " ====");
         System.out.println("📅 Intentando moverla al: " + nuevaFecha);
